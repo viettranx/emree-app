@@ -1,0 +1,18 @@
+name: Tools
+description: Go, the window libraries on Linux and, for the page, Node with pnpm. All with their caches.
+inputs:
+  page: { description: Whether the page is built too, default: 'true' }
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with: { go-version-file: go.mod }
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev
+    - if: inputs.page == 'true'
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with: { package_json_file: frontend/package.json }
+    - if: inputs.page == 'true'
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with: { node-version: 22, cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml }

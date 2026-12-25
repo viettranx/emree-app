@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "match-two-tables",
+  "rev": 1,
+  "name": "Đối chiếu hai bảng",
+  "about": "So hai tệp Excel theo một cột chung, chỉ ra dòng bên này có mà bên kia thiếu",
+  "icon": "merge",
+  "group": "Bảng tính",
+  "nodes": [
+    {"id": "a", "type": "in.file@1", "title": "Tệp thứ nhất", "params": {"name": "Tệp thứ nhất", "types": ["excel", "csv"], "hint": "App đọc trang tính đầu tiên"}, "pos": [0, 0]},
+    {"id": "b", "type": "in.file@1", "title": "Tệp thứ hai", "params": {"name": "Tệp thứ hai", "types": ["excel", "csv"]}, "pos": [0, 180]},
+    {"id": "on", "type": "in.text@1", "title": "Cột chung", "params": {"name": "Cột chung", "default": "Mã", "lines": false, "max": 200, "hint": "Gõ đúng tên cột. Hai tệp đặt tên khác nhau thì viết: Mã hàng = SKU"}, "pos": [0, 360]},
+    {"id": "reada", "type": "table.read@1", "title": "Đọc tệp thứ nhất", "pos": [300, 0]},
+    {"id": "readb", "type": "table.read@1", "title": "Đọc tệp thứ hai", "pos": [300, 180]},
+    {"id": "cleana", "type": "table.clean@1", "title": "Bỏ dòng trống, tệp 1", "pos": [600, 0]},
+    {"id": "cleanb", "type": "table.clean@1", "title": "Bỏ dòng trống, tệp 2", "pos": [600, 180]},
+    {"id": "join", "type": "table.join@1", "title": "Tìm dòng khớp", "params": {"on": [{"from": "Mã", "to": "Mã"}], "days_off": 0}, "pos": [900, 90]},
+    {"id": "onlya", "type": "table.columns@1", "title": "Chỉ có ở tệp thứ nhất", "pos": [1200, 0]},
+    {"id": "onlyb", "type": "table.columns@1", "title": "Chỉ có ở tệp thứ hai", "pos": [1200, 180]},
+    {"id": "both", "type": "table.columns@1", "title": "Có ở cả hai tệp", "pos": [1200, 360]},
+    {"id": "excel", "type": "table.write@1", "title": "Ghi ra Excel", "params": {"sheet": [{"text": "Đối chiếu hai bảng"}]}, "pos": [1500, 180]},
+    {"id": "show", "type": "out.show@1", "title": "Kết quả đối chiếu", "params": {"name": "Kết quả đối chiếu"}, "pos": [1800, 180]}
+  ],
+  "edges": ["a.f>reada.f", "b.f>readb.f", "reada.b>cleana.b", "readb.b>cleanb.b", "cleana.o>join.a", "cleanb.o>join.b", "on.t>join.on", "join.x>onlya.b",
+    "join.y>onlyb.b", "join.o>both.b", "onlya.o>excel.b_1", "onlyb.o>excel.b_2", "both.o>excel.b_3", "excel.f>show.v"]
+}

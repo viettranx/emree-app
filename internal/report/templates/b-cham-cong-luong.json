@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "cham-cong-luong",
+  "name": "Chấm công và quỹ lương",
+  "about": "Ngày công, đi muộn, nghỉ phép và quỹ lương từng phòng ban.",
+  "icon": "calendar-days",
+  "needs": ["Họ tên", "Ngày"],
+  "wants": ["Số công", "Đi muộn", "Phòng ban", "Tổng lương"],
+  "title": "Báo cáo chấm công và quỹ lương",
+  "tables": [
+    {"id": "attendance", "name": "Bảng chấm công", "about": "Mỗi dòng là một người trong một ngày", "main": ["staff"], "needs": [["staff"], ["day"]], "roles": ["staff", "day", "department", "days_worked", "standard_days", "absent", "late", "hours", "overtime"]},
+    {"id": "payroll", "name": "Bảng lương", "about": "Mỗi dòng là lương của một người trong một tháng", "main": ["gross", "net_pay"], "needs": [["gross", "net_pay"]], "roles": ["staff", "gross", "net_pay", "department", "day"]}
+  ],
+  "period": {"role": "day", "preset": "latest_month", "compare": "before"},
+  "fields": [
+    {"id": "remark", "title": "Nhận xét", "kind": "text", "free": true, "about": "Hai đến ba câu về ngày công và quỹ lương. Chỉ dùng con số có trong bảng, chép đúng từng số, không tự tính"},
+    {"id": "risks", "title": "Điều cần lưu ý", "kind": "text", "free": true, "about": "Mỗi dòng một ý, nhiều nhất bốn ý. Không đoán lý do"}
+  ],
+  "blocks": [
+    {"kind": "figures", "figures": [{"metric": "hr.headcount"}, {"metric": "hr.days"}, {"metric": "hr.attendance"}, {"metric": "hr.absent"}, {"metric": "hr.late"}, {"metric": "pay.total", "table": "payroll"}, {"metric": "pay.avg", "table": "payroll"}]},
+    {"kind": "text", "title": "Nhận xét", "field": "remark"},
+    {"kind": "chart", "title": "Số lần đi muộn theo thời gian", "form": "calendar", "metric": "hr.late", "by": "day", "half": true},
+    {"kind": "chart", "title": "Quỹ lương theo {department}", "table": "payroll", "metric": "pay.total", "by": "department", "top": 8, "half": true},
+    {"kind": "chart", "title": "Người đi muộn nhiều nhất", "form": "bar", "metric": "hr.late", "where": "+late", "by": "staff", "top": 8, "half": true},
+    {"kind": "chart", "title": "Người nghỉ nhiều nhất", "form": "bar", "metric": "hr.absent", "where": "+absent", "by": "staff", "top": 8, "half": true},
+    {"kind": "table", "title": "Chi tiết theo phòng ban", "by": "department", "top": 20, "columns": [{"metric": "hr.headcount"}, {"metric": "hr.days"}, {"metric": "hr.absent"}, {"metric": "hr.late"}]},
+    {"kind": "table", "title": "Quỹ lương từng phòng ban", "table": "payroll", "by": "department", "top": 20, "columns": [{"metric": "pay.total"}, {"metric": "pay.net"}, {"metric": "pay.avg"}]},
+    {"kind": "table", "title": "Chi tiết theo nhân viên", "by": "staff", "top": 30, "columns": [{"metric": "hr.days"}, {"metric": "hr.absent"}, {"metric": "hr.late"}]},
+    {"kind": "points", "title": "Điều cần lưu ý", "field": "risks", "tone": "warn"}
+  ]
+}

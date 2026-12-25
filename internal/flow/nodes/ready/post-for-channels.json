@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "post-for-channels",
+  "rev": 2,
+  "name": "Một ý thành bài đăng nhiều kênh",
+  "about": "Ghi vài dòng ý tưởng, nhận bài viết sẵn cho từng kênh",
+  "icon": "file-pen",
+  "group": "Nội dung và marketing",
+  "nodes": [
+    {"id": "idea", "type": "in.text@1", "title": "Bạn muốn nói điều gì", "params": {"name": "Bạn muốn nói điều gì", "hint": "Vài dòng về sản phẩm, sự kiện hoặc tin muốn báo"}, "pos": [0, 0]},
+    {"id": "facts", "type": "in.text@1", "title": "Giá, khuyến mãi, liên hệ", "params": {"name": "Giá, khuyến mãi, liên hệ", "required": false, "hint": "App chỉ dùng đúng những gì bạn ghi ở đây"}, "pos": [0, 180]},
+    {"id": "who", "type": "in.text@1", "title": "Viết cho ai", "params": {"name": "Viết cho ai", "default": "Khách hàng quen của cửa hàng", "lines": false, "max": 150}, "pos": [0, 360]},
+    {"id": "brief", "type": "text.template@1", "title": "Gom ý", "params": {"template": [{"text": "Điều muốn nói:\n"}, {"var": "v_idea", "label": "Điều muốn nói"}, {"text": "\n\nGiá, khuyến mãi, liên hệ:\n"}, {"var": "v_facts", "label": "Giá, khuyến mãi, liên hệ", "empty": "không có"}, {"text": "\n\nViết cho: "}, {"var": "v_who", "label": "Người đọc"}]}, "pos": [300, 180]},
+    {"id": "facebook", "type": "ai.ask@1", "title": "Bài Facebook", "params": {"prompt": [{"text": "Viết một bài đăng Facebook: câu đầu gây chú ý, thân bài 3 đến 6 câu ngắn, câu cuối mời người đọc nhắn tin hoặc ghé xem. Chỉ dùng điều có trong chữ trên. Không tự thêm giá, khuyến mãi, quà, ngày, cam kết hay số điện thoại, không kể thêm về hương vị, cách làm hay chuyện của cửa hàng. Ít ý thì viết ngắn. Thiếu thông tin thì bỏ qua, không để chỗ trống."}], "role": "seller", "length": "short", "temperature": 0.6, "format": "plain"}, "pos": [600, 0]},
+    {"id": "zalo", "type": "ai.ask@1", "title": "Tin Zalo", "params": {"prompt": [{"text": "Viết một tin nhắn Zalo gửi khách: 2 đến 4 câu, có lời chào, nói thẳng điều chính. Chỉ dùng điều có trong chữ trên. Không tự thêm giá, khuyến mãi, quà, ngày, cam kết hay số điện thoại, không kể thêm về hương vị, cách làm hay chuyện của cửa hàng. Ít ý thì viết ngắn. Thiếu thông tin thì bỏ qua, không để chỗ trống."}], "role": "seller", "length": "short", "temperature": 0.6, "format": "plain"}, "pos": [600, 180]},
+    {"id": "mail", "type": "ai.ask@1", "title": "E-mail", "params": {"prompt": [{"text": "Viết một e-mail gửi khách. Dòng đầu là “Tiêu đề: ” và tiêu đề ngắn, rồi lời chào, 2 đến 3 đoạn ngắn, lời kết. Chỉ dùng điều có trong chữ trên. Không tự thêm giá, khuyến mãi, quà, ngày, cam kết hay số điện thoại, không kể thêm về hương vị, cách làm hay chuyện của cửa hàng. Ít ý thì viết ngắn. Thiếu thông tin thì bỏ qua, không để chỗ trống."}], "role": "seller", "length": "short", "temperature": 0.6, "format": "plain"}, "pos": [600, 360]},
+    {"id": "text", "type": "text.template@1", "title": "Ghép các bài", "params": {"template": [{"text": "Bạn xem lại giá, ngày và lời hứa trong bài trước khi đăng nhé.\n\n## Facebook\n\n"}, {"var": "v_facebook", "label": "Bài Facebook"}, {"text": "\n\n## Zalo\n\n"}, {"var": "v_zalo", "label": "Tin Zalo"}, {"text": "\n\n## E-mail\n\n"}, {"var": "v_mail", "label": "E-mail"}]}, "pos": [900, 180]},
+    {"id": "word", "type": "doc.write@1", "title": "Ghi ra Word", "params": {"title": [{"text": "Bài đăng nhiều kênh"}]}, "pos": [1200, 180]},
+    {"id": "show", "type": "out.show@1", "title": "Các bài đăng", "params": {"name": "Các bài đăng"}, "pos": [1500, 180]}
+  ],
+  "edges": ["idea.t>brief.v_idea", "facts.t>brief.v_facts", "who.t>brief.v_who", "brief.t>facebook.t", "brief.t>zalo.t", "brief.t>mail.t", "facebook.o>text.v_facebook", "zalo.o>text.v_zalo",
+    "mail.o>text.v_mail", "text.t>word.t", "word.f>show.v"]
+}

@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "compare-documents",
+  "rev": 3,
+  "name": "So hai bản tài liệu",
+  "about": "Tìm mọi câu đã đổi giữa hai bản hợp đồng, báo giá: tiền, ngày, trách nhiệm",
+  "icon": "columns-3",
+  "group": "Văn phòng",
+  "nodes": [
+    {"id": "old", "type": "in.file@1", "title": "Bản cũ", "params": {"name": "Bản cũ", "types": ["word", "pdf", "text", "web", "picture"]}, "pos": [0, 0]},
+    {"id": "new", "type": "in.file@1", "title": "Bản mới", "params": {"name": "Bản mới", "types": ["word", "pdf", "text", "web", "picture"]}, "pos": [0, 260]},
+    {"id": "readold", "type": "doc.read@1", "title": "Đọc bản cũ", "params": {"what": ["text"]}, "pos": [300, 0]},
+    {"id": "readnew", "type": "doc.read@1", "title": "Đọc bản mới", "params": {"what": ["text"]}, "pos": [300, 260]},
+    {"id": "factsold", "type": "ai.extract@1", "title": "Rút mục ở bản cũ", "params": {
+      "extra": [{"text": "Chép ngắn gọn đúng câu chữ trong tài liệu, mỗi mục nhiều nhất 30 chữ. Riêng hàng hoá, dịch vụ, giá thì ghi đủ mọi mặt hàng, dài hơn cũng được. Mục nào tài liệu không nói thì ghi null."}],
+      "fields": [
+        {"id": "total", "title": "Tổng giá trị", "kind": "money", "about": "Tổng số tiền của cả hợp đồng hoặc báo giá"},
+        {"id": "goods", "title": "Hàng hoá, dịch vụ, giá", "kind": "text", "about": "Từng mặt hàng, dịch vụ hoặc thứ cho thuê: tên, số lượng, đơn giá hoặc giá thuê. Ghi đủ mọi dòng"},
+        {"id": "signed", "title": "Ngày ký", "kind": "date", "about": "Ngày ký hoặc ngày lập"},
+        {"id": "term", "title": "Thời hạn", "kind": "text", "about": "Hiệu lực từ ngày nào đến ngày nào, hoặc trong bao lâu"},
+        {"id": "pay", "title": "Thanh toán", "kind": "text", "about": "Trả mấy đợt, mỗi đợt bao nhiêu, khi nào, tiền đặt cọc"},
+        {"id": "deliver", "title": "Giao hàng, bàn giao", "kind": "text", "about": "Giao cái gì, khi nào, ở đâu"},
+        {"id": "buyer", "title": "Việc của bên mua, bên thuê", "kind": "text", "about": "Bên mua hoặc bên thuê phải làm gì"},
+        {"id": "seller", "title": "Việc của bên bán, cho thuê", "kind": "text", "about": "Bên bán hoặc bên cho thuê phải làm gì"},
+        {"id": "warranty", "title": "Bảo hành", "kind": "text", "about": "Bao lâu, điều kiện gì"},
+        {"id": "penalty", "title": "Phạt, bồi thường", "kind": "text", "about": "Mức phạt khi trễ hoặc làm sai"}]}, "pos": [600, 0]},
+    {"id": "factsnew", "type": "ai.extract@1", "title": "Rút mục ở bản mới", "params": {
+      "extra": [{"text": "Chép ngắn gọn đúng câu chữ trong tài liệu, mỗi mục nhiều nhất 30 chữ. Riêng hàng hoá, dịch vụ, giá thì ghi đủ mọi mặt hàng, dài hơn cũng được. Mục nào tài liệu không nói thì ghi null."}],
+      "fields": [
+        {"id": "total", "title": "Tổng giá trị", "kind": "money", "about": "Tổng số tiền của cả hợp đồng hoặc báo giá"},
+        {"id": "goods", "title": "Hàng hoá, dịch vụ, giá", "kind": "text", "about": "Từng mặt hàng, dịch vụ hoặc thứ cho thuê: tên, số lượng, đơn giá hoặc giá thuê. Ghi đủ mọi dòng"},
+        {"id": "signed", "title": "Ngày ký", "kind": "date", "about": "Ngày ký hoặc ngày lập"},
+        {"id": "term", "title": "Thời hạn", "kind": "text", "about": "Hiệu lực từ ngày nào đến ngày nào, hoặc trong bao lâu"},
+        {"id": "pay", "title": "Thanh toán", "kind": "text", "about": "Trả mấy đợt, mỗi đợt bao nhiêu, khi nào, tiền đặt cọc"},
+        {"id": "deliver", "title": "Giao hàng, bàn giao", "kind": "text", "about": "Giao cái gì, khi nào, ở đâu"},
+        {"id": "buyer", "title": "Việc của bên mua, bên thuê", "kind": "text", "about": "Bên mua hoặc bên thuê phải làm gì"},
+        {"id": "seller", "title": "Việc của bên bán, cho thuê", "kind": "text", "about": "Bên bán hoặc bên cho thuê phải làm gì"},
+        {"id": "warranty", "title": "Bảo hành", "kind": "text", "about": "Bao lâu, điều kiện gì"},
+        {"id": "penalty", "title": "Phạt, bồi thường", "kind": "text", "about": "Mức phạt khi trễ hoặc làm sai"}]}, "pos": [600, 260]},
+    {"id": "sheet", "type": "text.template@1", "title": "Đặt hai bản cạnh nhau", "params": {"template": [{"text": "| Mục | Bản cũ | Bản mới |\n| --- | --- | --- |"}, {"text": "\n| Tổng giá trị | "}, {"var": "v_old", "label": "Bản cũ", "field": "Tổng giá trị", "empty": "Chưa rõ", "format": "number"}, {"text": " | "}, {"var": "v_new", "label": "Bản mới", "field": "Tổng giá trị", "empty": "Chưa rõ", "format": "number"}, {"text": " |"}, {"text": "\n| Hàng hoá, dịch vụ, giá | "}, {"var": "v_old", "label": "Bản cũ", "field": "Hàng hoá, dịch vụ, giá", "empty": "Chưa rõ"}, {"text": " | "}, {"var": "v_new", "label": "Bản mới", "field": "Hàng hoá, dịch vụ, giá", "empty": "Chưa rõ"}, {"text": " |"}, {"text": "\n| Ngày ký | "}, {"var": "v_old", "label": "Bản cũ", "field": "Ngày ký", "empty": "Chưa rõ", "format": "date"}, {"text": " | "}, {"var": "v_new", "label": "Bản mới", "field": "Ngày ký", "empty": "Chưa rõ", "format": "date"}, {"text": " |"}, {"text": "\n| Thời hạn | "}, {"var": "v_old", "label": "Bản cũ", "field": "Thời hạn", "empty": "Chưa rõ"}, {"text": " | "}, {"var": "v_new", "label": "Bản mới", "field": "Thời hạn", "empty": "Chưa rõ"}, {"text": " |"}, {"text": "\n| Thanh toán | "}, {"var": "v_old", "label": "Bản cũ", "field": "Thanh toán", "empty": "Chưa rõ"}, {"text": " | "}, {"var": "v_new", "label": "Bản mới", "field": "Thanh toán", "empty": "Chưa rõ"}, {"text": " |"}, {"text": "\n| Giao hàng, bàn giao | "}, {"var": "v_old", "label": "Bản cũ", "field": "Giao hàng, bàn giao", "empty": "Chưa rõ"}, {"text": " | "}, {"var": "v_new", "label": "Bản mới", "field": "Giao hàng, bàn giao", "empty": "Chưa rõ"}, {"text": " |"}, {"text": "\n| Việc của bên mua, bên thuê | "}, {"var": "v_old", "label": "Bản cũ", "field": "Việc của bên mua, bên thuê", "empty": "Chưa rõ"}, {"text": " | "}, {"var": "v_new", "label": "Bản mới", "field": "Việc của bên mua, bên thuê", "empty": "Chưa rõ"}, {"text": " |"}, {"text": "\n| Việc của bên bán, cho thuê | "}, {"var": "v_old", "label": "Bản cũ", "field": "Việc của bên bán, cho thuê", "empty": "Chưa rõ"}, {"text": " | "}, {"var": "v_new", "label": "Bản mới", "field": "Việc của bên bán, cho thuê", "empty": "Chưa rõ"}, {"text": " |"}, {"text": "\n| Bảo hành | "}, {"var": "v_old", "label": "Bản cũ", "field": "Bảo hành", "empty": "Chưa rõ"}, {"text": " | "}, {"var": "v_new", "label": "Bản mới", "field": "Bảo hành", "empty": "Chưa rõ"}, {"text": " |"}, {"text": "\n| Phạt, bồi thường | "}, {"var": "v_old", "label": "Bản cũ", "field": "Phạt, bồi thường", "empty": "Chưa rõ"}, {"text": " | "}, {"var": "v_new", "label": "Bản mới", "field": "Phạt, bồi thường", "empty": "Chưa rõ"}, {"text": " |"}]}, "pos": [900, 130]},
+    {"id": "changes", "type": "text.changes@1", "title": "So từng câu", "pos": [600, 520]},
+    {"id": "diff", "type": "ai.extract@1", "title": "Nêu điểm khác", "params": {
+      "extra": [{"text": "Mỗi dòng của bảng là một câu đã đổi giữa hai bản. “(không có)” nghĩa là bản đó không có câu này. Nêu từng chỗ khác, tiền, ngày và trách nhiệm trước. Dòng nào chỉ đổi cách viết mà ý giữ nguyên thì bỏ qua. Bảng không có dòng nào thì để danh sách trống. Không nhận xét bản nào tốt hơn."}],
+      "fields": [
+        {"id": "diffs", "title": "Điểm khác", "kind": "group", "fields": [{"id": "say", "title": "Câu", "kind": "text", "free": true, "about": "Một câu ngắn. Ví dụ: Giá thuê đổi từ … thành …; Bản mới thêm …; Bản mới bỏ …"}], "about": "Mỗi chỗ khác là một câu"}]}, "pos": [1200, 0]},
+    {"id": "text", "type": "text.template@1", "title": "Ghép phần chữ", "params": {"template": [{"text": "Bản cũ: "}, {"var": "v_old", "label": "Tên bản cũ"}, {"text": "\n\nBản mới: "}, {"var": "v_new", "label": "Tên bản mới"}, {"text": "\n\n## Điểm khác\n\n"}, {"field": "Điểm khác", "empty": "App không có điểm khác nào để tóm tắt. Bạn xem các bảng bên dưới nhé."}, {"text": "\n\n## Các câu đã đổi\n\n"}, {"var": "v_changes", "label": "Các câu đã đổi"}, {"text": "\n\n## So từng mục\n\n"}, {"var": "v_sheet", "label": "Bảng so"}, {"text": "\n\nBảng “Các câu đã đổi” so từng câu chữ nên đủ mọi chỗ khác app đọc được. Phần tóm tắt và bảng “So từng mục” do AI viết, có thể sót: “Chưa rõ” là mục AI không tìm thấy trong bản đó. Bản chụp hoặc quét có thể bị đọc sai chữ, nên bạn vẫn cần đọc lại cả hai bản trước khi ký."}]}, "pos": [1500, 130]},
+    {"id": "word", "type": "doc.write@1", "title": "Ghi ra Word", "params": {"title": [{"text": "So hai bản tài liệu"}]}, "pos": [1800, 130]},
+    {"id": "show", "type": "out.show@1", "title": "Bản so", "params": {"name": "Bản so"}, "pos": [2100, 130]}
+  ],
+  "edges": ["old.f>readold.f", "new.f>readnew.f", "readold.t>factsold.t", "readnew.t>factsnew.t", "factsold.d>sheet.v_old", "factsnew.d>sheet.v_new", "readold.t>changes.a", "readnew.t>changes.b", "changes.t>diff.t", "changes.t>text.v_changes", "old.f>text.v_old",
+    "new.f>text.v_new", "diff.d>text.d", "sheet.t>text.v_sheet", "text.t>word.t", "word.f>show.v"]
+}

@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "bien-ban-hop",
+  "name": "Biên bản họp",
+  "about": "Vấn đề, quyết định và việc cần làm của từng người.",
+  "icon": "notebook-pen",
+  "needs": ["Bản ghi cuộc họp"],
+  "wants": ["Người làm", "Hạn"],
+  "title": "Biên bản họp",
+  "tables": [
+    {"id": "tasks", "name": "Bảng việc cần làm", "about": "Mỗi dòng là một việc được giao trong cuộc họp. Hạn là một ngày, hoặc lời như đã nói", "needs": [["task"]], "main": ["task"], "snapshot": true,
+      "roles": ["task", "staff", "due"], "words": ["due"]}
+  ],
+  "fields": [
+    {"id": "time", "title": "Thời gian", "kind": "text", "about": "Ngày giờ họp, đúng như đã ghi"},
+    {"id": "place", "title": "Địa điểm", "kind": "text"},
+    {"id": "chair", "title": "Chủ trì", "kind": "text"},
+    {"id": "secretary", "title": "Thư ký", "kind": "text"},
+    {"id": "attendees", "title": "Thành phần", "kind": "text", "about": "Tên những người dự, cách nhau bằng dấu phẩy"},
+    {"id": "summary", "title": "Tóm tắt", "kind": "text", "free": true, "about": "Ba đến năm câu: họp bàn gì và đi đến đâu"},
+    {"id": "problems", "title": "Vấn đề", "kind": "text", "free": true, "about": "Mỗi dòng một khó khăn, vướng mắc hoặc rủi ro đã được nói tới, kèm nguyên nhân nếu có người nêu"},
+    {"id": "decisions", "title": "Quyết định", "kind": "text", "free": true, "about": "Mỗi dòng một điều đã chốt"},
+    {"id": "open", "title": "Điểm còn mở", "kind": "text", "free": true, "about": "Mỗi dòng một điều chưa chốt hoặc câu hỏi chưa có câu trả lời"},
+    {"id": "insights", "title": "Insight", "kind": "text", "free": true, "about": "Mỗi dòng một điều đáng chú ý rút ra từ những gì đã nói: điều lặp lại, nguyên nhân chung, xu hướng. Không có thì để trống"}
+  ],
+  "head": [
+    {"label": "Thời gian", "field": "time"},
+    {"label": "Địa điểm", "field": "place"},
+    {"label": "Chủ trì", "field": "chair"},
+    {"label": "Thư ký", "field": "secretary"},
+    {"label": "Thành phần", "field": "attendees"}
+  ],
+  "blocks": [
+    {"kind": "text", "title": "Tóm tắt", "field": "summary"},
+    {"kind": "points", "title": "Vấn đề", "field": "problems", "tone": "bad", "half": true},
+    {"kind": "points", "title": "Quyết định", "field": "decisions", "tone": "good", "half": true},
+    {"kind": "points", "title": "Điểm còn mở", "field": "open", "tone": "warn", "half": true},
+    {"kind": "points", "title": "Insight", "field": "insights", "tone": "neutral", "half": true},
+    {"kind": "tasks", "title": "Việc cần làm", "by": "task", "limit": 50}
+  ]
+}

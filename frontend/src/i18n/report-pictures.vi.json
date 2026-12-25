@@ -1,0 +1,13 @@
+{
+  "kinh-doanh": { "figures": [["Doanh thu", "725 tr"], ["Số đơn", "334"], ["Lãi gộp", "221 tr"]] },
+  "san-pham": { "rows": ["Nồi chiên", "Bếp từ", "Máy xay", "Quạt đứng", "Ấm nước"] },
+  "khach-hang": { "kinds": ["Khách quen", "Khách mới"], "names": ["Chị Hạnh", "Anh Tuấn", "Cô Liên"] },
+  "ton-kho": { "rows": ["Nồi", "Bếp", "Quạt", "Ấm", "Chảo"] },
+  "cong-no": { "ages": [["Chưa hạn", "42 tr"], ["1–30", "31 tr"], ["31–60", "22 tr"], ["61–90", "15 tr"], ["Trên 90", "20 tr"]] },
+  "tai-chinh": { "steps": ["Thu", "Hàng", "Lương", "Khác", "Còn lại"] },
+  "ngan-sach": { "rows": ["Lương", "Thuê nhà", "Quảng cáo", "Điện nước"] },
+  "quang-cao": { "spent": "Đã chi", "each": "Mỗi đơn" },
+  "cong-viec": { "tasks": [["Gửi báo giá", "Xong"], ["In tờ rơi", "Trễ 3 ngày"], ["Gọi khách cũ", "Đang làm"], ["Chụp ảnh hàng", "Xong"]] },
+  "cham-cong-luong": { "names": ["Hà", "Bảo", "Yến", "Khôi", "Linh"] },
+  "bien-ban-hop": { "title": "Biên bản họp", "decided": "Quyết định", "todo": "Việc cần làm", "tasks": ["Lan gửi báo giá", "Minh đặt phòng"] }
+}

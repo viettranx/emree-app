@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "kinh-doanh",
+  "name": "Kết quả kinh doanh",
+  "about": "Doanh thu, lãi gộp, nhân viên và chi nhánh nào bán tốt.",
+  "icon": "chart-column",
+  "needs": ["Ngày", "Thành tiền"],
+  "wants": ["Kênh", "Chi nhánh", "Nhân viên", "Sản phẩm", "Giá vốn"],
+  "title": "Báo cáo kết quả kinh doanh",
+  "tables": [
+    {"id": "sales", "name": "Bảng bán hàng", "about": "Mỗi dòng là một đơn hoặc một lần bán", "needs": [["day"], ["amount"]], "main": ["amount"],
+      "roles": ["amount", "day", "order", "product", "category", "staff", "branch", "channel", "customer", "quantity", "target", "status", "price", "discount", "cost", "unit_cost"]},
+    {"id": "previous", "name": "Bảng bán hàng kỳ trước", "about": "Có các cột giống bảng bán hàng", "roles": []}
+  ],
+  "period": {"role": "day", "preset": "latest_month", "compare": "before"},
+  "fields": [
+    {"id": "remark", "title": "Nhận xét", "kind": "text", "free": true, "about": "Hai đến ba câu về kết quả chung. Chỉ dùng con số có trong bảng, chép đúng từng số, không tự tính"},
+    {"id": "highlights", "title": "Điểm nổi bật", "kind": "text", "free": true, "about": "Chỉ ghi điều tốt lên hoặc đứng đầu, không ghi điều giảm sút. Mỗi mục là một ý, nhiều nhất bốn mục"},
+    {"id": "risks", "title": "Điều cần lưu ý", "kind": "text", "free": true, "about": "Mỗi mục là một ý, nhiều nhất bốn mục. Không đoán lý do"},
+    {"id": "next", "title": "Đề xuất", "kind": "text", "free": true, "about": "Mỗi mục là một việc nên làm ở kỳ tới, nhiều nhất bốn mục"}
+  ],
+  "blocks": [
+    {"kind": "figures", "figures": [
+      {"metric": "sales.revenue", "trend": true},
+      {"metric": "sales.orders", "label": "Số giao dịch", "unit": "none"},
+      {"metric": "sales.aov", "label": "Trung bình mỗi giao dịch"},
+      {"metric": "sales.profit"},
+      {"metric": "cust.buyers", "label": "Số khách hàng", "unit": "none"},
+      {"metric": "sales.units"},
+      {"metric": "sales.plan_rate"}
+    ]},
+    {"kind": "text", "title": "Nhận xét", "field": "remark"},
+    {"kind": "chart", "title": "Doanh thu theo thời gian", "form": "stack", "metric": "sales.revenue", "by": "day", "split": ["channel", "branch"], "half": true},
+    {"kind": "share", "title": "Tỷ trọng theo {channel}", "metric": "sales.revenue", "where": "sold", "by": "channel", "form": "donut", "top": 5, "half": true},
+    {"kind": "panels", "title": "Doanh thu và tỷ suất lãi gộp theo thời gian", "by": "day", "grain": "month", "history": true, "series": [{"metric": "sales.revenue"}, {"metric": "sales.margin"}]},
+    {"kind": "chart", "title": "Doanh thu theo {by}", "form": "bar", "metric": "sales.revenue", "where": "sold", "by": ["product", "category"], "top": 6, "half": true},
+    {"kind": "progress", "title": "So với kế hoạch theo {by}", "metric": "sales.revenue", "target": {"metric": "sales.target"}, "by": ["staff", "branch", "product", "category"], "top": 7, "half": true},
+    {"kind": "watch", "title": "Thay đổi đáng chú ý", "metric": "sales.revenue", "watch": ["channel", "branch"], "half": true},
+    {"kind": "chart", "title": "Doanh thu theo {branch}", "form": "bar", "metric": "sales.revenue", "where": "sold", "by": "branch", "top": 8, "half": true},
+    {"kind": "table", "title": "Kết quả theo {staff}", "where": "sold", "by": "staff", "top": 10, "trend": true, "columns": [
+      {"metric": "sales.revenue"}, {"metric": "sales.orders", "label": "Số giao dịch"}, {"metric": "sales.aov", "label": "Trung bình mỗi giao dịch"}
+    ]},
+    {"kind": "waterfall", "title": "Từ tiền hàng đến lãi gộp", "steps": [
+      {"label": "Tiền hàng", "of": ["amount", "discount"], "where": "sold", "unit": "đ", "total": true, "taken": true},
+      {"label": "Giảm giá", "of": ["discount"], "where": "sold", "unit": "đ", "down": true, "taken": true},
+      {"metric": "sales.revenue", "total": true},
+      {"metric": "sales.cost", "down": true},
+      {"metric": "sales.profit", "total": true}
+    ]},
+    {"kind": "points", "title": "Điểm nổi bật", "field": "highlights", "tone": "good", "half": true},
+    {"kind": "points", "title": "Điều cần lưu ý", "field": "risks", "tone": "warn", "half": true},
+    {"kind": "table", "title": "Sản phẩm bán chạy", "where": "sold", "by": "product", "top": 10, "classes": true, "trend": true, "columns": [
+      {"metric": "sales.revenue"}, {"metric": "sales.units", "label": "Đã bán"}, {"metric": "sales.margin", "label": "Tỷ lệ lãi"}
+    ]},
+    {"kind": "table", "title": "Khách hàng mua nhiều nhất", "where": "sold", "by": "customer", "top": 10, "share": true, "columns": [
+      {"metric": "sales.revenue"},
+      {"metric": "sales.orders", "label": "Số giao dịch"}
+    ]},
+    {"kind": "table", "title": "Giao dịch lớn nhất", "where": "sold", "sort": "-amount", "limit": 10, "columns": [
+      {"role": "day"}, {"role": "customer"}, {"role": "product"}, {"role": "order"}, {"role": "staff"}, {"role": "branch"}, {"role": "channel"}, {"role": "quantity"}, {"role": "amount", "sum": true}
+    ]},
+    {"kind": "points", "title": "Đề xuất", "field": "next"}
+  ]
+}

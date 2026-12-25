@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "documents-to-table",
+  "rev": 1,
+  "name": "Nhiều giấy tờ thành một bảng",
+  "about": "Đọc hoá đơn, hợp đồng, báo giá rồi điền số liệu vào một tệp Excel",
+  "icon": "file-spreadsheet",
+  "group": "Bảng tính",
+  "nodes": [
+    {"id": "files", "type": "in.files@1", "title": "Các giấy tờ", "params": {"name": "Các giấy tờ", "types": ["word", "pdf", "excel", "text", "web", "picture"], "hint": "Mỗi tệp thành một dòng trong bảng"}, "pos": [0, 0]},
+    {"id": "care", "type": "in.text@1", "title": "Dặn thêm", "params": {"name": "Dặn thêm", "default": "Tổng tiền là số cuối cùng phải trả, đã gồm thuế."}, "pos": [0, 180]},
+    {"id": "read", "type": "doc.read@1", "title": "Đọc tài liệu", "params": {"what": ["text"]}, "pos": [300, 0]},
+    {"id": "facts", "type": "ai.extract@1", "title": "Rút thông tin", "params": {
+      "extra": [{"var": "v_care", "label": "Dặn thêm"}],
+      "fields": [
+        {"id": "kind", "title": "Loại giấy tờ", "kind": "choice", "options": ["Hoá đơn", "Hợp đồng", "Báo giá", "Khác"]},
+        {"id": "number", "title": "Số", "kind": "text", "about": "Số của hoá đơn, hợp đồng hoặc báo giá"},
+        {"id": "day", "title": "Ngày", "kind": "date", "about": "Ngày lập hoặc ngày ký"},
+        {"id": "seller", "title": "Bên bán", "kind": "text", "about": "Tên người bán hoặc bên cung cấp"},
+        {"id": "buyer", "title": "Bên mua", "kind": "text", "about": "Tên người mua hoặc khách hàng"},
+        {"id": "about", "title": "Nội dung", "kind": "text", "free": true, "about": "Một câu ngắn: mua bán hoặc thoả thuận việc gì"},
+        {"id": "total", "title": "Tổng tiền", "kind": "money"}]}, "pos": [600, 0]},
+    {"id": "list", "type": "table.fromlist@1", "title": "Gom thành bảng", "params": {"columns": ["Loại giấy tờ", "Số", "Ngày", "Bên bán", "Bên mua", "Nội dung", "Tổng tiền"]}, "pos": [900, 0]},
+    {"id": "excel", "type": "table.write@1", "title": "Ghi ra Excel", "params": {"sheet": [{"text": "Bảng giấy tờ"}]}, "pos": [1200, 0]},
+    {"id": "show", "type": "out.show@1", "title": "Bảng Excel", "params": {"name": "Bảng Excel"}, "pos": [1500, 0]}
+  ],
+  "edges": ["files.f>read.f", "read.t>facts.t", "care.t>facts.v_care", "facts.d>list.r", "files.f>list.f", "list.b>excel.b_1", "excel.f>show.v"]
+}

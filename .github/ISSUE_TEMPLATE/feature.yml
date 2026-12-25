@@ -1,0 +1,14 @@
+name: Feature request
+description: Something Emree should be able to do. / Đề xuất tính năng (viết tiếng Việt cũng được).
+labels: [enhancement]
+body:
+  - type: textarea
+    id: work
+    attributes: { label: What do you want to get done?, description: "The work itself, for example: every Monday I turn five Excel files into one report." }
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes: { label: How do you do it today? }
+  - type: textarea
+    id: idea
+    attributes: { label: How could Emree help?, description: "A sketch, a picture or a link to another app is welcome." }

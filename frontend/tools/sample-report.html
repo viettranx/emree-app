@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;sha256-rMh5ap6xBxQK0joaP5e6ZnUdnM7JNkYDSMKvjolXzAU=&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<title>Báo cáo kết quả kinh doanh</title>
+<style>:root{--accent-light:#a6400d;--accent-dark:#bf7652}
+:root{--page:#f6f4f1;--card:#fff;--ink:#1d1b19;--ink2:#6a645d;--line:#e9e5e0;--axis:#c8c2ba;--track:#efece8;
+--good:#0aac23;--good-ink:#006c10;--bad:#dc3c3d;--bad-ink:#b3261e;--warn:#fbb315;--warn-ink:#8a5300;--mute:#8d877f;
+--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;
+--a0:#b3ada5;--a1:#eb9a92;--a2:#d9625b;--a3:#b93531;--a4:#7f1d1d;--au:#8d877f;
+--accent:var(--accent-light);color-scheme:light}
+@media screen and (prefers-color-scheme:dark){:root{--page:#121110;--card:#1b1a18;--ink:#efece8;--ink2:#a39d96;--line:#302d2a;--axis:#4a4641;--track:#2a2825;
+--good-ink:#53c556;--bad-ink:#f0706f;--warn-ink:#f2b84b;--mute:#8a847d;
+--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;
+--a0:#5c5750;--a1:#8c3836;--a2:#b84c48;--a3:#dd6f69;--a4:#f7a49d;--au:#8a847d;
+--accent:var(--accent-dark);color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans",Arial,sans-serif;
+-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{max-width:1120px;margin:0 auto;padding:44px 32px 56px}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0}
+
+.head{margin-bottom:28px}
+.head::before{content:"";display:block;width:44px;height:4px;border-radius:2px;background:var(--accent);margin-bottom:18px}
+.org{font-size:13px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;overflow-wrap:anywhere}
+h1{font-size:clamp(25px,3.6vw,34px);line-height:1.22;font-weight:680;letter-spacing:-.012em;text-wrap:balance;overflow-wrap:anywhere}
+.sub{color:var(--ink2);font-size:16px;margin-top:8px;overflow-wrap:anywhere}
+.facts{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.facts div{min-width:0;max-width:100%}
+.facts dt{font-size:12px;color:var(--ink2)}
+.facts dd{font-weight:550;overflow-wrap:anywhere}
+
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.full{grid-column:1/-1}
+.block{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px 22px}
+h2{font-size:15.5px;line-height:1.35;font-weight:650;margin-bottom:16px;text-wrap:balance;overflow-wrap:anywhere}
+.cq{container-type:inline-size}
+.bn{display:flex;gap:7px;margin-top:14px;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+.bn svg{flex:none;width:14px;height:14px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.figures>.bn{margin-top:10px}
+.plain{font-size:13px;color:var(--ink2)}
+
+.figs{display:flex;flex-wrap:wrap;gap:14px}
+.fig{flex:1 1 calc((100% - (var(--k) - 1)*14px)/var(--k) - .5px);min-width:0;padding:16px 18px 17px}
+.k1{--k:1}.k2{--k:2}.k3{--k:3}.k4{--k:4}.k5{--k:5}
+.fig .l{font-size:13px;line-height:1.4;color:var(--ink2);overflow-wrap:anywhere}
+.fig .v{font-size:28px;line-height:1.2;font-weight:650;letter-spacing:-.015em;margin-top:6px;overflow-wrap:anywhere}
+.k1 .v{font-size:44px}.k2 .v{font-size:32px}
+.fig .u{font-size:.52em;font-weight:550;color:var(--ink2);letter-spacing:0;margin-left:.3em}
+.k1 .u{font-size:.4em}
+.fig .d{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:8px;font-size:13px;line-height:1.4}
+.fig .d b{display:inline-flex;align-items:center;gap:4px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig .d svg{width:10px;height:10px;fill:currentColor}
+.fig .d span{flex-basis:100%}
+.fig .d span,.fig .h{color:var(--ink2)}
+.fig .h{font-size:12.5px;margin-top:6px}
+.spark{display:block;width:100%;height:30px;margin-top:10px;overflow:visible}
+.good{--t:var(--good);--ti:var(--good-ink)}.bad{--t:var(--bad);--ti:var(--bad-ink)}.warn{--t:var(--warn);--ti:var(--warn-ink)}.neutral{--t:var(--mute);--ti:var(--ink2)}
+.tone{color:var(--ti)}
+
+.s0{--s:var(--accent)}.c1{--s:var(--c1)}.c2{--s:var(--c2)}.c3{--s:var(--c3)}.c4{--s:var(--c4)}.c5{--s:var(--c5)}.c6{--s:var(--c6)}.c7{--s:var(--mute)}
+.a0{--s:var(--a0)}.a1{--s:var(--a1)}.a2{--s:var(--a2)}.a3{--s:var(--a3)}.a4{--s:var(--a4)}.au{--s:var(--au)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px;font-size:13px;color:var(--ink2);list-style:none}
+.legend li{display:flex;align-items:center;gap:7px;min-width:0;overflow-wrap:anywhere}
+.sw{flex:none;width:10px;height:10px;border-radius:3px;background:var(--s)}
+.plot{display:flex}
+.plot svg{display:block;flex:none;overflow:visible}
+.canvas{flex:1;min-width:0;container-type:inline-size}
+.canvas svg{width:100%}
+.plot text{font-size:11.5px;fill:var(--ink2);font-variant-numeric:tabular-nums}
+.plot .val{fill:var(--ink);font-weight:600}
+.grid{stroke:var(--line);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+.bar{fill:var(--s)}
+.ln{fill:none;stroke:var(--s);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.area{fill:var(--s);opacity:.1}
+.dot{fill:var(--s);stroke:var(--card);stroke-width:2}
+.w1,.w2,.w3,.w4{display:none}
+@container (min-width:400px){.w1{display:inline}}
+@container (min-width:570px){.w2{display:inline}}
+@container (min-width:760px){.w3{display:inline}}
+@container (min-width:920px){.w4{display:inline}}
+details{margin-top:14px}
+summary{font-size:13px;color:var(--ink2);cursor:pointer}
+details[open] summary{margin-bottom:8px}
+details .tw{margin:0;padding:0}
+
+.rows{display:grid;grid-template-columns:fit-content(40%) minmax(56px,1fr) max-content;gap:11px 14px;align-items:center}
+.rows .n{font-size:14px;line-height:1.4;overflow-wrap:anywhere;min-width:0}
+.rows .m{display:block;width:100%;height:14px;overflow:visible}
+.rows .x{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.rows .x small{display:block;font-size:12px;font-weight:400;color:var(--ink2)}
+.track{fill:var(--track)}
+.fill{fill:var(--accent)}
+.fill.good{fill:var(--good)}
+@container (max-width:400px){.rows{grid-template-columns:minmax(56px,1fr) max-content;row-gap:4px}.rows .n{grid-column:1/-1;margin-top:8px}.rows .n:first-child{margin-top:0}}
+
+.seg{display:block;width:100%;height:14px;margin-bottom:16px}
+.seg rect{fill:var(--s);stroke:var(--card);stroke-width:2}
+.parts{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content max-content max-content;gap:9px 14px;align-items:baseline;font-size:14px}
+.parts.nc{grid-template-columns:max-content minmax(0,1fr) max-content max-content}
+.parts>*{min-width:0}
+.parts .sw{align-self:center}
+.parts .n{overflow-wrap:anywhere}
+.parts .q{color:var(--ink2);font-size:13px;text-align:right;white-space:nowrap}
+.parts .x{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.parts .p{color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.parts .sum{grid-column:1/3;font-weight:650;padding-top:9px;border-top:1px solid var(--line)}
+.parts .sum~*{padding-top:9px;border-top:1px solid var(--line);align-self:stretch}
+@container (max-width:400px){.parts,.parts.nc{grid-template-columns:max-content minmax(0,1fr) max-content max-content}.parts .q{display:none}}
+
+.tw{overflow-x:auto;margin:-4px -22px 0;padding:0 22px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45}
+th,td{padding:9px 16px 9px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th:last-child,td:last-child{padding-right:0}
+th{font-size:12.5px;font-weight:600;color:var(--ink2);border-bottom-color:var(--axis);vertical-align:bottom}
+td{overflow-wrap:break-word}
+td.t{min-width:120px;max-width:340px}
+td.d{white-space:nowrap}
+.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tfoot td{font-weight:650;border-top:1.5px solid var(--axis);border-bottom:0}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:1.5px 10px 1.5px 8px;border-radius:999px;font-size:12.5px;font-weight:550;white-space:nowrap;
+background:color-mix(in srgb,var(--t) 14%,var(--card));color:var(--ti)}
+.badge svg,.who svg{flex:none;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.list{list-style:none;display:grid;gap:12px}
+.list li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 10px;align-items:start;overflow-wrap:anywhere}
+.list .i{width:18px;height:18px;margin-top:2.5px;fill:none;stroke:var(--ti,var(--accent));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.list .box{stroke:var(--axis)}
+.list .on{stroke:var(--good-ink)}
+.list small{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.list .done{color:var(--ink2);text-decoration:line-through;text-decoration-color:var(--axis)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:6px}
+.who{display:inline-flex;align-items:center;gap:6px;padding:1.5px 10px 1.5px 8px;border-radius:999px;font-size:12.5px;color:var(--ink2);background:var(--track);max-width:100%}
+.tl{list-style:none;display:grid;grid-template-columns:max-content 18px minmax(0,1fr);gap:0 12px}
+.tl li{display:contents}
+.tl time{font-size:13px;line-height:22px;color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;max-width:110px;overflow-wrap:anywhere}
+.rail{position:relative}
+.rail::before{content:"";position:absolute;left:8.5px;top:12px;bottom:-12px;width:1px;background:var(--line)}
+.tl li:last-child .rail::before{display:none}
+.rail i{position:relative;display:block;width:9px;height:9px;margin:7px auto 0;border-radius:50%;background:var(--ti,var(--accent));box-shadow:0 0 0 3px var(--card)}
+.tl .e{padding-bottom:16px;overflow-wrap:anywhere}
+.tl li:last-child .e{padding-bottom:0}
+.tl small{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+
+.md{max-width:86ch;overflow-wrap:anywhere}
+.md>*+*{margin-top:10px}
+.md h3{font-size:15px;font-weight:650;margin-top:16px}
+.md h4{font-size:14px;font-weight:650;margin-top:14px}
+.md ul,.md ol{padding-left:22px}
+.md li+li{margin-top:4px}
+.signs{display:flex;flex-wrap:wrap;justify-content:space-around;gap:24px;margin-top:18px;text-align:center}
+.signs div{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+.signs b{display:block;font-weight:650}
+.signs small{display:block;font-size:12.5px;color:var(--ink2)}
+.signs p{margin-top:72px;font-weight:550;min-height:1.55em}
+.how{margin-top:22px;font-size:13px;line-height:1.5;color:var(--ink2);overflow-wrap:anywhere}
+.how ul{padding-left:18px}
+.how li+li,.how div+div{margin-top:4px}
+.how ul+dl{margin-top:12px}
+.how dt{display:inline;font-weight:600;color:var(--ink)}
+.how dt::after{content:": "}
+.how dd{display:inline}
+.paper{display:none} /* a folded part cannot be opened on paper, so its text stands there a second time */
+.foot{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2);overflow-wrap:anywhere}
+
+@media screen and (max-width:980px){.k4{--k:2}.k5{--k:3}}
+@media screen and (max-width:760px){.page{padding:26px 14px 40px}.blocks{grid-template-columns:minmax(0,1fr);gap:14px}.card{padding:16px 16px 18px;border-radius:12px}
+.tw{margin:-4px -16px 0;padding:0 16px}.figs{gap:10px}.k3,.k4,.k5{--k:2}.fig{flex-basis:calc((100% - (var(--k) - 1)*10px)/var(--k) - .5px);padding:13px 14px 14px}
+.fig .v,.k2 .v{font-size:23px}.k1 .v{font-size:34px}.facts{gap:10px 24px}.signs p{margin-top:56px}}
+@media screen and (max-width:330px){.k2,.k3,.k4,.k5{--k:1}}
+
+@page{size:A4;margin:14mm 13mm 16mm;@bottom-right{content:counter(page) " / " counter(pages);font:9pt system-ui,sans-serif;color:#6a645d}}
+@media print{:root{--page:#fff}
+body{font-size:12.5px}
+.page{max-width:none;padding:0}
+.head{margin-bottom:20px}
+.blocks{display:block} /* WebKit cuts boxes of a grid at the end of a page, whatever break-inside says */
+.blocks>*{margin:0 0 12px}
+.blocks>.first,.blocks>.second{display:inline-block;vertical-align:top;width:calc(50% - 9px)}
+.blocks>.first{margin-right:12px}
+.card{padding:14px 16px 16px;border-radius:10px}
+.card,.fig,.signs,.list li,.tl .e,tr,.rows>*,.parts>*{break-inside:avoid}
+.card.long{break-inside:auto}
+.plot,.legend{break-inside:avoid}
+h2{break-after:avoid;margin-bottom:12px}
+thead{display:table-header-group}
+tfoot{display:table-row-group}
+.tw{overflow:visible;margin:0;padding:0}
+table{font-size:12px}
+td.t{min-width:0}
+th,td{padding-right:12px}
+.figs{gap:10px}
+.k5{--k:3}
+.fig{flex-basis:calc((100% - (var(--k) - 1)*10px)/var(--k) - .5px);padding:12px 14px}
+.fig .v,.k2 .v{font-size:22px}.k1 .v{font-size:32px}
+details:not([open]),details.how{display:none}
+.paper{display:block}
+.how li,.how div{break-inside:avoid}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+.signs{margin-top:28px}}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+<symbol id="i-up" viewBox="0 0 10 10"><path d="M5 1.5 9.2 8.5H.8z"/></symbol>
+<symbol id="i-down" viewBox="0 0 10 10"><path d="M5 8.5.8 1.5h8.4z"/></symbol>
+<symbol id="i-flat" viewBox="0 0 10 10"><path d="M1 4h8v2H1z"/></symbol>
+<symbol id="i-good" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.2"/><path d="m5.8 9.3 2.2 2.2 4.2-4.6"/></symbol>
+<symbol id="i-bad" viewBox="0 0 18 18"><path d="M9 2.2 16.3 15H1.7z"/><path d="M9 7.2v3.6M9 12.9v.1"/></symbol>
+<symbol id="i-warn" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.2"/><path d="M9 5.4v4.2M9 12.4v.1"/></symbol>
+<symbol id="i-neutral" viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.6"/></symbol>
+<symbol id="i-box" viewBox="0 0 18 18"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="4"/></symbol>
+<symbol id="i-done" viewBox="0 0 18 18"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="4"/><path d="m5.6 9.3 2.3 2.3 4.5-4.9"/></symbol>
+<symbol id="i-who" viewBox="0 0 12 12"><circle cx="6" cy="4" r="2.2"/><path d="M1.8 10.8c.5-2.2 2.2-3.3 4.2-3.3s3.7 1.1 4.2 3.3"/></symbol>
+<symbol id="i-day" viewBox="0 0 12 12"><rect x="1.4" y="2.2" width="9.2" height="8.4" rx="2"/><path d="M1.4 5h9.2M4 1v2.2M8 1v2.2"/></symbol>
+<symbol id="i-note" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.8"/><path d="M7 6.4v3.4M7 4.2v.1"/></symbol>
+</svg>
+<main class="page">
+<header class="head">
+<p class="org">Công ty TNHH Nội thất An Phát</p>
+<h1>Báo cáo kết quả kinh doanh</h1>
+<p class="sub">Khối bán lẻ, khu vực TP. Hồ Chí Minh</p>
+<dl class="facts"><div><dt>Kỳ báo cáo</dt><dd>01/07/2026 – 28/12/2026</dd></div><div><dt>So với</dt><dd>6 tháng đầu năm</dd></div><div><dt>Người lập</dt><dd>Trần Thị Bích Ngọc</dd></div><div><dt>Ngày lập</dt><dd>24/12/2026</dd></div></dl>
+</header>
+<div class="blocks">
+<section class="block figures full">
+<div class="figs k3">
+<div class="fig card"><p class="l">Doanh thu</p><p class="v" title="3.818.448.000 đ">3,82 tỷ</p><p class="d"><b class="tone good"><svg><use href="#i-up"/></svg>17,5%</b><span title="3.249.498.000 đ">so với 6 tháng đầu năm (3,25 tỷ)</span></p><p class="h">Đường nhỏ: từng tháng, từ tháng 7/2026 đến tháng 12/2026</p><svg class="spark s0" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline class="ln" points="0.00,27.00 20.00,24.07 40.00,22.18 60.00,17.58 80.00,4.44 100.00,3.00"/></svg></div>
+<div class="fig card"><p class="l">Số giao dịch</p><p class="v" title="360">360</p><p class="d"><b class="tone good"><svg><use href="#i-up"/></svg>15,4%</b><span title="312">so với 6 tháng đầu năm (312)</span></p></div>
+<div class="fig card"><p class="l">Trung bình mỗi giao dịch</p><p class="v" title="10.606.800 đ">10,6 triệu</p><p class="d"><b class="tone good"><svg><use href="#i-up"/></svg>1,8%</b><span title="10.415.058 đ">so với 6 tháng đầu năm (10,4 triệu)</span></p></div>
+<div class="fig card"><p class="l">Số khách hàng</p><p class="v" title="12">12</p><p class="d"><b class="tone neutral"><svg><use href="#i-flat"/></svg>Không đổi</b><span title="12">so với 6 tháng đầu năm (12)</span></p></div>
+<div class="fig card"><p class="l">Số lượng bán</p><p class="v" title="2.421">2.421</p><p class="d"><b class="tone good"><svg><use href="#i-up"/></svg>13,1%</b><span title="2.141">so với 6 tháng đầu năm (2.141)</span></p></div>
+<div class="fig card"><p class="l">Đạt kế hoạch</p><p class="v" title="99,3%">99,3%</p></div>
+</div></section>
+<section class="block card full"><h2>Nhận xét</h2><div class="md"><p>Doanh thu sáu tháng cuối năm cao hơn sáu tháng đầu năm. <strong>Tháng 12</strong> là tháng cao nhất của kỳ.</p><p>Kênh cửa hàng vẫn mang về nhiều doanh thu nhất.</p></div></section>
+<section class="block card full"><h2>Doanh thu theo thời gian</h2><div class="plot"><svg width="52" height="242" aria-hidden="true"><text x="44" y="218" text-anchor="end">0</text><text x="44" y="170.5" text-anchor="end">200 tr</text><text x="44" y="123" text-anchor="end">400 tr</text><text x="44" y="75.5" text-anchor="end">600 tr</text><text x="44" y="28" text-anchor="end">800 tr</text></svg>
+<div class="canvas"><svg height="242" role="img" aria-label="Doanh thu theo thời gian"><line class="base" x1="0" x2="100%" y1="214" y2="214"/><line class="grid" x1="0" x2="100%" y1="166.5" y2="166.5"/><line class="grid" x1="0" x2="100%" y1="119" y2="119"/><line class="grid" x1="0" x2="100%" y1="71.5" y2="71.5"/><line class="grid" x1="0" x2="100%" y1="24" y2="24"/><svg x="8.333%" overflow="visible"><path class="bar s0" d="M-12.0 214.0V86.8Q-12.0 82.8 -8.0 82.8H8.0Q12.0 82.8 12.0 86.8V214.0Z"/><text class="val w1" x="0" y="76.79312499999999" text-anchor="middle">552 tr</text><text class="" y="233" text-anchor="middle">T7</text></svg><svg x="25.000%" overflow="visible"><path class="bar s0" d="M-12.0 214.0V81.3Q-12.0 77.3 -8.0 77.3H8.0Q12.0 77.3 12.0 81.3V214.0Z"/><text class="val " x="0" y="71.29975" text-anchor="middle">576 tr</text><text class="" y="233" text-anchor="middle">T8</text></svg><svg x="41.667%" overflow="visible"><path class="bar s0" d="M-12.0 214.0V77.8Q-12.0 73.8 -8.0 73.8H8.0Q12.0 73.8 12.0 77.8V214.0Z"/><text class="val w1" x="0" y="67.75150000000001" text-anchor="middle">591 tr</text><text class="" y="233" text-anchor="middle">T9</text></svg><svg x="58.333%" overflow="visible"><path class="bar s0" d="M-12.0 214.0V69.1Q-12.0 65.1 -8.0 65.1H8.0Q12.0 65.1 12.0 69.1V214.0Z"/><text class="val " x="0" y="59.10317500000001" text-anchor="middle">627 tr</text><text class="" y="233" text-anchor="middle">T10</text></svg><svg x="75.000%" overflow="visible"><path class="bar s0" d="M-12.0 214.0V44.4Q-12.0 40.4 -8.0 40.4H8.0Q12.0 40.4 12.0 44.4V214.0Z"/><text class="val w1" x="0" y="34.436425" text-anchor="middle">731 tr</text><text class="" y="233" text-anchor="middle">T11</text></svg><svg x="91.667%" overflow="visible"><path class="bar s0" d="M-12.0 214.0V41.7Q-12.0 37.7 -8.0 37.7H8.0Q12.0 37.7 12.0 41.7V214.0Z"/><text class="val " x="0" y="31.734625" text-anchor="middle">742 tr</text><text class="" y="233" text-anchor="middle">T12</text></svg></svg></div></div><details><summary>Bảng số</summary><div class="tw"><table><thead><tr><th scope="col"></th><th class="r" scope="col">Doanh thu (đ)</th></tr></thead>
+<tbody><tr><td class="t">T7</td><td class="r">552.450.000</td></tr><tr><td class="t">T8</td><td class="r">575.580.000</td></tr><tr><td class="t">T9</td><td class="r">590.520.000</td></tr><tr><td class="t">T10</td><td class="r">626.934.000</td></tr><tr><td class="t">T11</td><td class="r">730.794.000</td></tr><tr><td class="t">T12</td><td class="r">742.170.000</td></tr></tbody></table></div></details></section>
+<section class="block card first"><h2>Doanh thu theo nhân viên</h2><div class="cq"><div class="rows"><span class="n">Nguyễn Thị Mai</span><svg class="m s0" aria-hidden="true"><rect class="bar" x="0.000%" width="100.000%" height="14" rx="3"/></svg><span class="x" title="938.851.000 đ">939 triệu</span><span class="n">Phạm Thu Trang</span><svg class="m s0" aria-hidden="true"><rect class="bar" x="0.000%" width="95.482%" height="14" rx="3"/></svg><span class="x" title="896.434.000 đ">896 triệu</span><span class="n">Lê Hoàng Anh</span><svg class="m s0" aria-hidden="true"><rect class="bar" x="0.000%" width="75.919%" height="14" rx="3"/></svg><span class="x" title="712.762.000 đ">713 triệu</span><span class="n">Đỗ Minh Quân</span><svg class="m s0" aria-hidden="true"><rect class="bar" x="0.000%" width="68.313%" height="14" rx="3"/></svg><span class="x" title="641.361.000 đ">641 triệu</span><span class="n">Trần Văn Hùng</span><svg class="m s0" aria-hidden="true"><rect class="bar" x="0.000%" width="67.001%" height="14" rx="3"/></svg><span class="x" title="629.040.000 đ">629 triệu</span></div></div></section>
+<section class="block card second"><h2>Tỷ trọng theo kênh</h2><div class="cq"><svg class="seg" aria-hidden="true"><rect class="c1" x="0.000%" width="30.897%" height="14" rx="4"/><rect class="c2" x="30.897%" width="25.149%" height="14" rx="4"/><rect class="c3" x="56.047%" width="23.090%" height="14" rx="4"/><rect class="c4" x="79.137%" width="20.863%" height="14" rx="4"/></svg>
+<div class="parts"><i class="sw c1"></i><span class="n">Cửa hàng</span><span class="q">108 dòng</span><span class="x" title="1.179.801.000 đ">1,18 tỷ</span><span class="p">30,9%</span><i class="sw c2"></i><span class="n">Sàn thương mại điện tử</span><span class="q">92 dòng</span><span class="x" title="960.316.000 đ">960 triệu</span><span class="p">25,1%</span><i class="sw c3"></i><span class="n">Zalo</span><span class="q">84 dòng</span><span class="x" title="881.691.000 đ">882 triệu</span><span class="p">23,1%</span><i class="sw c4"></i><span class="n">Website</span><span class="q">76 dòng</span><span class="x" title="796.640.000 đ">797 triệu</span><span class="p">20,9%</span><span class="sum">Tổng cộng</span><span class="q">360</span><span class="x" title="3.818.448.000 đ">3,82 tỷ</span><span class="p">100%</span></div></div></section>
+<section class="block card full"><h2>So với kế hoạch theo nhân viên</h2><div class="cq"><div class="rows"><span class="n">Nguyễn Thị Mai</span><svg class="m" aria-hidden="true"><rect class="track" width="100%" height="14" rx="7"/><rect class="fill " width="99.699%" height="14" rx="7"/></svg><span class="x" title="938.851.000 đ trên 941.684.100 đ">100%<small>939 tr / 942 tr</small></span><span class="n">Phạm Thu Trang</span><svg class="m" aria-hidden="true"><rect class="track" width="100%" height="14" rx="7"/><rect class="fill " width="98.221%" height="14" rx="7"/></svg><span class="x" title="896.434.000 đ trên 912.673.900 đ">98%<small>896 tr / 913 tr</small></span><span class="n">Lê Hoàng Anh</span><svg class="m" aria-hidden="true"><rect class="track" width="100%" height="14" rx="7"/><rect class="fill " width="98.419%" height="14" rx="7"/></svg><span class="x" title="712.762.000 đ trên 724.210.700 đ">98%<small>713 tr / 724 tr</small></span><span class="n">Trần Văn Hùng</span><svg class="m" aria-hidden="true"><rect class="track" width="100%" height="14" rx="7"/><rect class="fill " width="98.491%" height="14" rx="7"/></svg><span class="x" title="629.040.000 đ trên 638.675.500 đ">98%<small>629 tr / 639 tr</small></span><span class="n">Đỗ Minh Quân</span><svg class="m" aria-hidden="true"><rect class="track" width="100%" height="14" rx="7"/><rect class="fill good" width="100.000%" height="14" rx="7"/></svg><span class="x" title="641.361.000 đ trên 627.419.300 đ">102%<small>641 tr / 627 tr</small></span></div></div></section>
+<section class="block card first"><h2>Điểm nổi bật</h2><ul class="list"><li class="good"><svg class="i"><use href="#i-good"/></svg><div>Doanh thu tăng đều từ tháng 7 đến tháng 12</div></li><li class="good"><svg class="i"><use href="#i-good"/></svg><div>Khách mua lại nhiều ở kênh cửa hàng</div></li><li class="good"><svg class="i"><use href="#i-good"/></svg><div>Số giao dịch cao hơn kỳ trước</div></li></ul></section>
+<section class="block card second"><h2>Điều cần lưu ý</h2><ul class="list"><li class="warn"><svg class="i"><use href="#i-warn"/></svg><div>Kênh Zalo thấp hơn các kênh còn lại</div></li><li class="warn"><svg class="i"><use href="#i-warn"/></svg><div>Hai nhân viên chưa đạt kế hoạch</div></li></ul></section>
+<section class="block card full"><h2>Khách hàng mua nhiều nhất</h2><div class="tw"><table><thead><tr><th scope="col">Khách hàng</th><th class="r" scope="col">Doanh thu (đ)</th><th class="r" scope="col">Số giao dịch</th><th class="r" scope="col">Tỷ trọng</th></tr></thead>
+<tbody><tr><td class="t">Công ty TNHH Việt Tín</td><td class="r">436.586.000</td><td class="r">40</td><td class="r">11,4%</td></tr><tr><td class="t">Chị Lan (Gò Vấp)</td><td class="r">433.143.000</td><td class="r">39</td><td class="r">11,3%</td></tr><tr><td class="t">Anh Dũng (Thủ Đức)</td><td class="r">380.531.000</td><td class="r">31</td><td class="r">10%</td></tr><tr><td class="t">Quán Cà phê Mộc</td><td class="r">353.086.000</td><td class="r">35</td><td class="r">9,2%</td></tr><tr><td class="t">Công ty CP Bình An</td><td class="r">331.648.000</td><td class="r">32</td><td class="r">8,7%</td></tr><tr><td class="t">Công ty TNHH An Khang</td><td class="r">306.654.000</td><td class="r">30</td><td class="r">8%</td></tr><tr><td class="t">Siêu thị Tân Phú</td><td class="r">297.360.000</td><td class="r">30</td><td class="r">7,8%</td></tr><tr><td class="t">Nhà sách Hòa Bình</td><td class="r">287.763.000</td><td class="r">30</td><td class="r">7,5%</td></tr><tr><td class="t">Cửa hàng Thu Hà</td><td class="r">282.496.000</td><td class="r">26</td><td class="r">7,4%</td></tr><tr><td class="t">Công ty TNHH Thương mại Dịch vụ Xuất nhập khẩu Hoàng Gia Phát</td><td class="r">276.428.000</td><td class="r">25</td><td class="r">7,2%</td></tr><tr><td class="t">Khác (2 mục)</td><td class="r">432.753.000</td><td class="r">42</td><td class="r">11,3%</td></tr></tbody><tfoot><tr><td class="t">Tổng cộng</td><td class="r">3.818.448.000</td><td class="r">360</td><td class="r">100%</td></tr></tfoot></table></div></section>
+<section class="block card full"><h2>Giao dịch lớn nhất</h2><div class="tw"><table><thead><tr><th scope="col">Ngày</th><th scope="col">Khách hàng</th><th scope="col">Nhân viên</th><th scope="col">Kênh</th><th class="r" scope="col">SL</th><th class="r" scope="col">Thành tiền (đ)</th></tr></thead>
+<tbody><tr><td class="d">09/12/2026</td><td class="t">Chị Lan (Gò Vấp)</td><td class="t">Phạm Thu Trang</td><td class="t">Cửa hàng</td><td class="r">9</td><td class="r">23.855.000</td></tr><tr><td class="d">23/12/2026</td><td class="t">Quán Cà phê Mộc</td><td class="t">Lê Hoàng Anh</td><td class="t">Cửa hàng</td><td class="r">10</td><td class="r">23.855.000</td></tr><tr><td class="d">03/12/2026</td><td class="t">Anh Dũng (Thủ Đức)</td><td class="t">Đỗ Minh Quân</td><td class="t">Website</td><td class="r">6</td><td class="r">23.855.000</td></tr><tr><td class="d">23/12/2026</td><td class="t">Chị Lan (Gò Vấp)</td><td class="t">Nguyễn Thị Mai</td><td class="t">Zalo</td><td class="r">7</td><td class="r">23.270.000</td></tr><tr><td class="d">03/12/2026</td><td class="t">Anh Dũng (Thủ Đức)</td><td class="t">Phạm Thu Trang</td><td class="t">Zalo</td><td class="r">3</td><td class="r">23.270.000</td></tr><tr><td class="d">24/12/2026</td><td class="t">Siêu thị Tân Phú</td><td class="t">Đỗ Minh Quân</td><td class="t">Cửa hàng</td><td class="r">5</td><td class="r">23.270.000</td></tr><tr><td class="d">19/11/2026</td><td class="t">Cửa hàng Thu Hà</td><td class="t">Lê Hoàng Anh</td><td class="t">Zalo</td><td class="r">8</td><td class="r">22.754.000</td></tr><tr><td class="d">06/12/2026</td><td class="t">Công ty TNHH Việt Tín</td><td class="t">Phạm Thu Trang</td><td class="t">Cửa hàng</td><td class="r">3</td><td class="r">22.685.000</td></tr><tr><td class="d">14/12/2026</td><td class="t">Anh Dũng (Thủ Đức)</td><td class="t">Phạm Thu Trang</td><td class="t">Cửa hàng</td><td class="r">5</td><td class="r">22.100.000</td></tr><tr><td class="d">19/10/2026</td><td class="t">Công ty CP Bình An</td><td class="t">Trần Văn Hùng</td><td class="t">Sàn thương mại điện tử</td><td class="r">11</td><td class="r">21.653.000</td></tr></tbody><tfoot><tr><td class="t">Tổng cộng</td><td class="t"></td><td class="t"></td><td class="t"></td><td class="r"></td><td class="r">3.818.448.000</td></tr></tfoot></table></div><p class="bn"><svg><use href="#i-note"/></svg><span>Bảng hiện 10 dòng đầu trong 360 dòng. Dòng tổng cộng tính trên tất cả các dòng.</span></p></section>
+<section class="block card full"><h2>Đề xuất</h2><ul class="list"><li class="neutral"><svg class="i"><use href="#i-neutral"/></svg><div>Giữ chương trình khách thân thiết ở cửa hàng</div></li><li class="neutral"><svg class="i"><use href="#i-neutral"/></svg><div>Xem lại chi phí quảng cáo trên sàn</div></li></ul></section>
+</div>
+<details class="how"><summary>Cách tính và lưu ý</summary><dl><div><dt>Doanh thu</dt><dd>Cộng số tiền của các đơn, không tính đơn đã hủy và đơn trả hàng.</dd></div><div><dt>Số giao dịch</dt><dd>Đếm mã đơn khác nhau. Bảng không có mã đơn thì mỗi dòng tính là một đơn. Không tính đơn đã hủy và đơn trả hàng.</dd></div><div><dt>Trung bình mỗi giao dịch</dt><dd>Doanh thu chia cho số đơn.</dd></div><div><dt>Số khách hàng</dt><dd>Đếm tên khách khác nhau trong các đơn đã bán.</dd></div><div><dt>Số lượng bán</dt><dd>Cộng số lượng của các đơn đã bán, không phân biệt đơn vị tính.</dd></div><div><dt>Đạt kế hoạch</dt><dd>Doanh thu chia cho kế hoạch.</dd></div><div><dt>Kế hoạch</dt><dd>Cộng số kế hoạch của mọi dòng.</dd></div></dl></details>
+<section class="how paper"><h2>Cách tính và lưu ý</h2><dl><div><dt>Doanh thu</dt><dd>Cộng số tiền của các đơn, không tính đơn đã hủy và đơn trả hàng.</dd></div><div><dt>Số giao dịch</dt><dd>Đếm mã đơn khác nhau. Bảng không có mã đơn thì mỗi dòng tính là một đơn. Không tính đơn đã hủy và đơn trả hàng.</dd></div><div><dt>Trung bình mỗi giao dịch</dt><dd>Doanh thu chia cho số đơn.</dd></div><div><dt>Số khách hàng</dt><dd>Đếm tên khách khác nhau trong các đơn đã bán.</dd></div><div><dt>Số lượng bán</dt><dd>Cộng số lượng của các đơn đã bán, không phân biệt đơn vị tính.</dd></div><div><dt>Đạt kế hoạch</dt><dd>Doanh thu chia cho kế hoạch.</dd></div><div><dt>Kế hoạch</dt><dd>Cộng số kế hoạch của mọi dòng.</dd></div></dl></section>
+
+</main>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

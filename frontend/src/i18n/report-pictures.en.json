@@ -1,0 +1,13 @@
+{
+  "kinh-doanh": { "figures": [["Revenue", "725M"], ["Orders", "334"], ["Gross profit", "221M"]] },
+  "san-pham": { "rows": ["Air fryer", "Cooktop", "Blender", "Floor fan", "Kettle"] },
+  "khach-hang": { "kinds": ["Returning", "New"], "names": ["Hạnh", "Tuấn", "Liên"] },
+  "ton-kho": { "rows": ["Pots", "Stoves", "Fans", "Kettles", "Pans"] },
+  "cong-no": { "ages": [["Not due", "42M"], ["1–30", "31M"], ["31–60", "22M"], ["61–90", "15M"], ["Over 90", "20M"]] },
+  "tai-chinh": { "steps": ["Income", "Goods", "Pay", "Other", "Left"] },
+  "ngan-sach": { "rows": ["Salaries", "Rent", "Advertising", "Utilities"] },
+  "quang-cao": { "spent": "Spent", "each": "Per order" },
+  "cong-viec": { "tasks": [["Send the quotation", "Done"], ["Print flyers", "3 days late"], ["Call past customers", "In progress"], ["Take product photos", "Done"]] },
+  "cham-cong-luong": { "names": ["Hà", "Bảo", "Yến", "Khôi", "Linh"] },
+  "bien-ban-hop": { "title": "Meeting minutes", "decided": "Decisions", "todo": "To do", "tasks": ["Lan: quotation", "Minh: book room"] }
+}

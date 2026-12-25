@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "edit-many-pictures",
+  "rev": 1,
+  "name": "Sửa nhiều ảnh cùng một kiểu",
+  "about": "Ghi lời dặn một lần, app sửa từng ảnh như vậy, ví dụ đổi nền cho cả loạt ảnh sản phẩm",
+  "icon": "wand-sparkles",
+  "group": "Nội dung và marketing",
+  "nodes": [
+    {"id": "photos", "type": "in.images@1", "title": "Các ảnh", "params": {"name": "Các ảnh"}, "pos": [0, 0]},
+    {"id": "wish", "type": "in.text@1", "title": "Cần sửa gì", "params": {"name": "Cần sửa gì", "max": 900, "hint": "Ví dụ: đổi nền thành mặt bàn gỗ sáng màu. Phần không nhắc tới được giữ nguyên"}, "pos": [0, 260]},
+    {"id": "edit", "type": "image.edit@1", "title": "Sửa từng ảnh", "params": {"words": [{"var": "v_wish", "label": "Cần sửa gì"}]}, "pos": [320, 60]},
+    {"id": "show", "type": "out.show@1", "title": "Ảnh đã sửa", "params": {"name": "Ảnh đã sửa"}, "pos": [640, 80]}
+  ],
+  "edges": ["photos.i>edit.i", "wish.t>edit.v_wish", "edit.o>show.v"]
+}

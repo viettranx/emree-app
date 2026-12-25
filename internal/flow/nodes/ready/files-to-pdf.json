@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "files-to-pdf",
+  "rev": 1,
+  "name": "Chuyển tài liệu sang PDF",
+  "about": "Chuyển nhiều tệp Word, trang web hoặc tệp chữ sang PDF khổ A4. Không cần mô hình",
+  "icon": "file-text",
+  "group": "Văn phòng",
+  "nodes": [
+    {"id": "files", "type": "in.files@1", "title": "Các tài liệu", "params": {"name": "Các tài liệu", "types": ["word", "web", "text"], "max": 50}, "pos": [0, 0]},
+    {"id": "work", "type": "doc.pdf@1", "title": "Chuyển sang PDF", "pos": [300, 0]},
+    {"id": "show", "type": "out.show@1", "title": "Các tệp PDF", "params": {"name": "Các tệp PDF"}, "pos": [600, 0]}
+  ],
+  "edges": ["files.f>work.f", "work.f>show.v"]
+}

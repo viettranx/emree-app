@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "outfit-clips",
+  "rev": 1,
+  "name": "Phối đồ và quay clip",
+  "about": "Đưa ảnh các bộ đồ vào, nhận ảnh người mẫu mặc đồ rồi clip ngắn của những ảnh bạn duyệt",
+  "icon": "shirt",
+  "group": "Nội dung và marketing",
+  "nodes": [
+    {"id": "outfits", "type": "in.images@1", "title": "Các bộ đồ", "params": {"name": "Các bộ đồ", "max": 12, "hint": "Mỗi ảnh một bộ đồ, bày đủ áo, quần hoặc váy, giày và túi trên nền trơn"}, "pos": [0, 200]},
+    {"id": "model", "type": "in.image@1", "title": "Người mẫu", "params": {"name": "Người mẫu", "required": false, "hint": "Bỏ trống thì dùng Mai, người mẫu có sẵn của app"}, "pos": [0, 0]},
+    {"id": "place", "type": "in.image@1", "title": "Nơi chụp", "params": {"name": "Nơi chụp", "required": false, "hint": "Ảnh nơi trống, không có người. Bỏ trống thì dùng quán cà phê có sẵn"}, "pos": [0, 400]},
+    {"id": "dress", "type": "image.dress@1", "title": "Mặc đồ cho người mẫu", "pos": [320, 140]},
+    {"id": "check", "type": "flow.check@1", "title": "Bạn duyệt ảnh", "params": {"question": "Bạn chọn ảnh nào để quay clip?", "editable": false}, "pos": [640, 160]},
+    {"id": "film", "type": "video.new@1", "title": "Quay clip ngắn", "pos": [960, 60]},
+    {"id": "pictures", "type": "out.show@1", "title": "Ảnh đã duyệt", "params": {"name": "Ảnh đã duyệt"}, "pos": [960, 340]},
+    {"id": "clips", "type": "out.show@1", "title": "Clip", "params": {"name": "Clip"}, "pos": [1280, 60]}
+  ],
+  "groups": [{"title": "Ảnh của shop", "nodes": ["outfits", "model", "place"]}],
+  "edges": ["model.i>dress.p", "outfits.i>dress.s", "place.i>dress.b", "dress.o>check.v", "check.o>film.i", "check.o>pictures.v", "film.v>clips.v"]
+}

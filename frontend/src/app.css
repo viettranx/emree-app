@@ -1,0 +1,31 @@
+/* The canvas library comes later than everything else, but the styles of the app win over it. */
+@layer theme, base, xyflow, components, utilities;
+@import "./theme.css";
+
+/* No single word left alone on the last line. Text that grows while it is read or typed uses text-wrap instead: here every new word may move the ones before it. */
+body { text-wrap: pretty; }
+
+/* Empty header areas move the window; everything that can be pressed inside them must not. */
+.window-drag { --wails-draggable: drag; }
+button, input, a, [tabindex] { --wails-draggable: no-drag; }
+
+/* A drawn slider: the browser's own takes the colours of the system. */
+.slider { appearance: none; background: none; }
+.slider::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(to right, var(--color-accent) var(--filled), color-mix(in oklab, var(--color-text-muted) 30%, transparent) var(--filled)); }
+.slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 99px; border: 2px solid var(--color-surface-primary); background: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+
+/* The canvas. A wire into a node that works moves with it. */
+.react-flow { --xy-background-color: transparent; background: none; }
+.react-flow .wire { transition: stroke-width 150ms; }
+.react-flow .wire-runs { stroke-dasharray: 7 5; animation: wire-runs 700ms linear infinite; }
+/* New or taken away in a draft of the assistant. */
+.react-flow .wire-draft { stroke-dasharray: 6 5; }
+@keyframes wire-runs { to { stroke-dashoffset: -12; } }
+@media (prefers-reduced-motion: reduce) { .react-flow .wire-runs { animation: none; } }
+.react-flow__node:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 12px; }
+.react-flow__edge:focus-visible { outline: none; }
+.react-flow__edge:focus-visible .wire { stroke: var(--color-accent) !important; stroke-width: 4 !important; }
+.react-flow__selection, .react-flow__nodesselection-rect { border: 1px solid var(--color-accent); background: color-mix(in oklab, var(--color-accent) 8%, transparent); border-radius: 8px; }
+.react-flow__connection-path { stroke: var(--color-accent); stroke-width: 2; stroke-dasharray: 5 4; }
+.react-flow__handle.valid { box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-success) 45%, transparent); }
+.react-flow__handle.connectingto:not(.valid) { box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-error) 45%, transparent); }

@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "cong-viec",
+  "name": "Tiến độ công việc",
+  "about": "Việc nào đã xong, việc nào trễ hạn, ai đang nhận nhiều việc.",
+  "icon": "list-checks",
+  "needs": ["Tên việc"],
+  "wants": ["Người làm", "Hạn", "Tình trạng", "Dự án"],
+  "title": "Báo cáo công việc",
+  "tables": [
+    {"id": "tasks", "name": "Bảng công việc", "about": "Mỗi dòng là một việc", "needs": [["task"]], "main": ["task"], "snapshot": true,
+      "roles": ["task", "staff", "due", "status", "progress", "project", "category", "department", "stage", "note"]},
+    {"id": "milestones", "name": "Bảng mốc quan trọng", "main": ["task"], "snapshot": true,
+      "roles": ["task", "day", "status", "note"]}
+  ],
+  "fields": [
+    {"id": "remark", "title": "Tóm tắt", "kind": "text", "free": true, "about": "Hai đến ba câu về tình hình chung. Chỉ dùng con số có trong bảng, không tự tính"},
+    {"id": "highlights", "title": "Kết quả chính", "kind": "text", "free": true, "about": "Việc đã xong và tiến độ của từng dự án. Mỗi mục là một kết quả, nhiều nhất năm mục"},
+    {"id": "risks", "title": "Vướng mắc", "kind": "text", "free": true, "about": "Chỉ lấy từ phần «Việc trễ hạn»: việc nào trễ lâu nhất, ai đang giữ nhiều việc trễ nhất. Mỗi mục là một vướng mắc, nhiều nhất năm mục. Không có việc trễ thì để trống"},
+    {"id": "next", "title": "Đề xuất kỳ tới", "kind": "text", "free": true, "about": "Việc trễ cần làm xong trước và việc sắp đến hạn, kèm người làm và hạn. Mỗi mục là một việc, nhiều nhất năm mục", "was": "Kế hoạch kỳ tới"}
+  ],
+  "blocks": [
+    {"kind": "figures", "figures": [
+      {"metric": "task.total"}, {"metric": "task.done"}, {"metric": "task.doing"}, {"metric": "task.late"}, {"metric": "task.soon"}, {"metric": "task.done_rate"}
+    ]},
+    {"kind": "text", "title": "Tóm tắt", "field": "remark"},
+    {"kind": "share", "title": "Số việc theo {status}", "metric": "task.total", "form": "donut", "by": "status", "top": 5, "half": true},
+    {"kind": "progress", "title": "Tiến độ theo {by}", "metric": "task.done", "target": {"metric": "task.total"}, "by": ["project", "category", "department", "stage"], "top": 10, "half": true},
+    {"kind": "chart", "title": "Việc đang mở theo {staff}", "form": "bar", "metric": "task.open", "where": "open", "by": "staff", "top": 8},
+    {"kind": "points", "title": "Kết quả chính", "field": "highlights", "tone": "good", "half": true},
+    {"kind": "points", "title": "Vướng mắc", "field": "risks", "tone": "bad", "half": true},
+    {"kind": "tasks", "title": "Việc trễ hạn", "where": "late", "by": "task", "limit": 15, "half": true},
+    {"kind": "tasks", "title": "Việc đến hạn trong 7 ngày", "where": "soon", "by": "task", "limit": 15, "half": true},
+    {"kind": "timeline", "title": "Mốc quan trọng", "table": "milestones", "by": "task", "limit": 20},
+    {"kind": "table", "title": "Tất cả công việc", "sort": "due", "columns": [
+      {"role": "task"}, {"role": "project"}, {"role": "category"}, {"role": "department"}, {"role": "stage"}, {"role": "staff"}, {"role": "due"}, {"role": "progress"},
+      {"label": "Tình trạng", "calc": "task_state"}
+    ]},
+    {"kind": "points", "title": "Đề xuất kỳ tới", "field": "next"}
+  ]
+}

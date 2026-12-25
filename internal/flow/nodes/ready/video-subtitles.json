@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "video-subtitles",
+  "rev": 1,
+  "name": "Làm phụ đề cho video",
+  "about": "Chép lời video ra phụ đề, có thể kèm thêm thứ tiếng thứ hai",
+  "icon": "captions",
+  "group": "Nội dung và marketing",
+  "nodes": [
+    {"id": "media", "type": "in.media@1", "title": "Video hoặc ghi âm", "params": {"name": "Video hoặc ghi âm"}, "pos": [0, 0]},
+    {"id": "words", "type": "in.text@1", "title": "Tên người, từ riêng", "params": {"name": "Tên người, từ riêng", "required": false, "hint": "Mỗi tên một dòng, để app sửa lại cho đúng"}, "pos": [0, 180]},
+    {"id": "to", "type": "in.choice@1", "title": "Kèm thứ tiếng thứ hai", "params": {"name": "Kèm thứ tiếng thứ hai", "options": ["Tiếng Anh", "Tiếng Trung", "Tiếng Nhật", "Tiếng Hàn"], "multiple": true}, "pos": [0, 360]},
+    {"id": "write", "type": "audio.text@1", "title": "Chép lời", "pos": [300, 0]},
+    {"id": "fix", "type": "ai.fix@1", "title": "Soát lại chữ", "pos": [600, 0]},
+    {"id": "subs", "type": "subs.make@1", "title": "Làm phụ đề", "params": {"title": [{"text": "Phụ đề "}, {"var": "v_file", "label": "Tên video"}]}, "pos": [900, 0]},
+    {"id": "show", "type": "out.show@1", "title": "Phụ đề", "params": {"name": "Phụ đề"}, "pos": [1200, 0]},
+    {"id": "work", "type": "doc.translate@1", "title": "Dịch lời", "params": {"source": "vi"}, "pos": [900, 260]},
+    {"id": "both", "type": "subs.make@1", "title": "Làm phụ đề hai thứ tiếng", "params": {"title": [{"text": "Phụ đề "}, {"var": "v_file", "label": "Tên video"}, {"text": " kèm "}, {"var": "v_to", "label": "Thứ tiếng thứ hai"}]}, "pos": [1200, 260]},
+    {"id": "second", "type": "out.show@1", "title": "Phụ đề hai thứ tiếng", "params": {"name": "Phụ đề hai thứ tiếng", "answer": false}, "pos": [1500, 260]}
+  ],
+  "edges": ["media.f>write.a", "write.t>fix.t", "words.t>fix.w", "fix.o>subs.t", "media.f>subs.v_file", "subs.f>show.v", "fix.o>work.t", "to.t>work.target",
+    "fix.o>both.t", "work.o>both.s", "media.f>both.v_file", "to.t>both.v_to", "both.f>second.v"]
+}

@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "ngan-sach",
+  "name": "Ngân sách và thực tế",
+  "about": "Khoản nào vượt ngân sách, khoản nào còn dư.",
+  "icon": "scale",
+  "needs": ["Khoản mục", "Ngân sách", "Đã chi"],
+  "wants": ["Phòng ban", "Ngày"],
+  "title": "Báo cáo ngân sách",
+  "tables": [
+    {"id": "budget", "name": "Bảng ngân sách", "about": "Mỗi dòng là một khoản, có ngân sách và số đã chi", "main": ["budget", "actual"], "needs": [["category", "department"], ["budget"], ["actual"]], "snapshot": true, "roles": ["category", "budget", "actual", "department", "project", "day", "note"]}
+  ],
+  "fields": [
+    {"id": "remark", "title": "Nhận xét", "kind": "text", "free": true, "about": "Hai đến ba câu về việc dùng ngân sách. Chỉ dùng con số có trong bảng, chép đúng từng số, không tự tính"},
+    {"id": "risks", "title": "Điều cần lưu ý", "kind": "text", "free": true, "about": "Mỗi dòng một ý, nhiều nhất bốn ý. Không đoán lý do"}
+  ],
+  "blocks": [
+    {"kind": "figures", "figures": [{"metric": "bud.plan"}, {"metric": "bud.actual"}, {"metric": "bud.used"}, {"metric": "bud.left"}]},
+    {"kind": "text", "title": "Nhận xét", "field": "remark"},
+    {"kind": "progress", "title": "Tỷ lệ đã dùng theo {by}", "metric": "bud.actual", "target": {"metric": "bud.plan"}, "by": ["category", "department"], "top": 12, "half": true},
+    {"kind": "chart", "title": "Đã chi theo {department}", "metric": "bud.actual", "by": "department", "top": 8, "half": true},
+    {"kind": "chart", "title": "Đã chi theo {project}", "metric": "bud.actual", "by": "project", "top": 8, "half": true},
+    {"kind": "waterfall", "title": "Từ ngân sách đến số còn lại", "top": 6, "steps": [{"metric": "bud.plan", "total": true}, {"metric": "bud.actual", "down": true, "by": ["department", "category"]}, {"metric": "bud.left", "total": true}]},
+    {"kind": "table", "title": "Chi tiết từng khoản", "by": ["category", "department"], "top": 20, "columns": [{"metric": "bud.plan"}, {"metric": "bud.actual"}, {"metric": "bud.left"}, {"metric": "bud.used"}]},
+    {"kind": "points", "title": "Điều cần lưu ý", "field": "risks", "tone": "warn"}
+  ]
+}

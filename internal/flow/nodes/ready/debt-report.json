@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "debt-report",
+  "rev": 3,
+  "name": "Báo cáo công nợ",
+  "about": "Đưa bảng phải thu, phải trả vào, thấy ngay ai còn nợ, khoản nào quá hạn",
+  "icon": "hand-coins",
+  "group": "Bảng tính",
+  "nodes": [
+    {"id": "file", "type": "in.file@1", "title": "Bảng phải thu", "params": {"name": "Bảng phải thu", "types": ["excel", "csv"], "hint": "App đọc trang tính đầu tiên"}, "pos": [0, 0]},
+    {"id": "file2", "type": "in.file@1", "title": "Bảng phải trả", "params": {"name": "Bảng phải trả", "types": ["excel", "csv"], "hint": "Không có thì báo cáo chỉ nói phần phải thu", "required": false}, "pos": [0, 180]},
+    {"id": "read", "type": "table.read@1", "title": "Đọc bảng", "pos": [300, 0]},
+    {"id": "read2", "type": "table.read@1", "title": "Đọc bảng thứ hai", "pos": [300, 180]},
+    {"id": "who", "type": "in.text@1", "title": "Tên công ty", "params": {"name": "Tên công ty", "required": false, "lines": false, "max": 200}, "pos": [0, 360]},
+    {"id": "sum", "type": "report.data@1", "title": "Tính số liệu", "params": {"template": "cong-no"}, "pos": [600, 0]},
+    {"id": "facts", "type": "ai.extract@1", "title": "Viết nhận xét", "params": {"extra": [{"text": "Đây là số liệu máy đã tính đúng. Viết ngắn, chỉ nói điều thấy được trong số liệu, chép đúng từng con số. Không tự tính thêm, không đoán lý do. Mục nào không có gì đáng nói thì để trống."}], "fields": [{"id": "remark", "title": "Nhận xét", "kind": "text", "free": true, "about": "Hai đến ba câu về tình hình công nợ. Chỉ dùng con số có trong bảng, chép đúng từng số, không tự tính"}, {"id": "risks", "title": "Khoản cần lưu ý", "kind": "group", "about": "Mỗi mục là một khoản hoặc một khách cần theo dõi, nhiều nhất bốn mục. Nêu trước tiên khoản lớn nhất và khoản quá hạn lâu nhất", "fields": [{"id": "text", "title": "Nội dung", "kind": "text", "free": true}]}, {"id": "next", "title": "Việc cần làm", "kind": "group", "about": "Mỗi mục là một việc, ví dụ nhắc khách nào, đối chiếu khoản nào. Nhiều nhất bốn mục", "fields": [{"id": "text", "title": "Nội dung", "kind": "text", "free": true}]}]}, "run": {"retry": 1, "on_error": "value", "value": {"d": ""}}, "pos": [900, 180]},
+    {"id": "page", "type": "report.write@1", "title": "Viết trang báo cáo", "pos": [1200, 0]},
+    {"id": "show", "type": "out.show@1", "title": "Báo cáo", "params": {"name": "Báo cáo"}, "pos": [1500, 0]}
+  ],
+  "edges": ["file.f>read.f", "read.b>sum.b", "file2.f>read2.f", "read2.b>sum.b2", "who.t>sum.organisation", "sum.t>facts.t", "sum.d>page.d", "facts.d>page.w", "page.f>show.v"]
+}

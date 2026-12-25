@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "quang-cao",
+  "name": "Hiệu quả quảng cáo",
+  "about": "Đã chi bao nhiêu, mỗi đơn tốn bao nhiêu, chiến dịch nào nên dừng.",
+  "icon": "megaphone",
+  "needs": ["Chiến dịch", "Số tiền đã chi"],
+  "wants": ["Ngày", "Nền tảng", "Lượt nhấp", "Số đơn", "Doanh thu"],
+  "title": "Báo cáo quảng cáo",
+  "tables": [
+    {"id": "ads", "name": "Bảng quảng cáo", "about": "Mỗi dòng là một chiến dịch trong một ngày", "main": ["spend"], "needs": [["campaign"], ["spend"]], "roles": ["spend", "campaign", "day", "channel", "adset", "ad", "impressions", "clicks", "results", "ad_revenue", "status"]}
+  ],
+  "period": {"role": "day", "preset": "latest_month", "compare": "before"},
+  "fields": [
+    {"id": "remark", "title": "Nhận xét", "kind": "text", "free": true, "about": "Hai đến ba câu về hiệu quả quảng cáo. Chỉ dùng con số có trong bảng, chép đúng từng số, không tự tính"},
+    {"id": "risks", "title": "Điều cần lưu ý", "kind": "text", "free": true, "about": "Mỗi dòng một ý, nhiều nhất bốn ý. Không đoán lý do"}
+  ],
+  "blocks": [
+    {"kind": "figures", "figures": [{"metric": "ads.spend", "trend": true}, {"metric": "ads.results"}, {"metric": "ads.cpr"}, {"metric": "ads.roas"}, {"metric": "ads.ctr"}, {"metric": "ads.cpc"}]},
+    {"kind": "text", "title": "Nhận xét", "field": "remark"},
+    {"kind": "panels", "title": "Tiền quảng cáo và chi phí mỗi kết quả theo thời gian", "by": "day", "grain": "week", "history": true, "series": [{"metric": "ads.spend"}, {"metric": "ads.cpr"}]},
+    {"kind": "chart", "title": "Tiền quảng cáo theo {channel}", "form": "stack", "metric": "ads.spend", "by": "day", "split": "channel", "half": true},
+    {"kind": "chart", "title": "Kết quả theo {by}", "metric": "ads.results", "by": ["channel", "campaign"], "top": 8, "half": true},
+    {"kind": "waterfall", "title": "Chi quảng cáo thay đổi nhiều nhất", "metric": "ads.spend", "by": ["channel", "campaign"], "top": 6},
+    {"kind": "chart", "title": "Chiến dịch chi nhiều nhất", "form": "bar", "metric": "ads.spend", "by": "campaign", "top": 8},
+    {"kind": "table", "title": "Chi tiết từng chiến dịch", "by": "campaign", "top": 20, "trend": true, "columns": [{"metric": "ads.spend", "label": "Đã chi"}, {"metric": "ads.results"}, {"metric": "ads.cpr", "label": "Chi phí mỗi kết quả"}, {"metric": "ads.roas", "label": "Doanh thu trên mỗi đồng quảng cáo"}, {"metric": "ads.ctr"}]},
+    {"kind": "points", "title": "Điều cần lưu ý", "field": "risks", "tone": "warn"}
+  ]
+}

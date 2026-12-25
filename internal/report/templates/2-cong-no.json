@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "id": "cong-no",
+  "name": "Công nợ",
+  "about": "Ai đang nợ, nợ bao lâu, tuần này phải trả ai.",
+  "icon": "receipt",
+  "needs": ["Tên khách", "Số tiền còn nợ"],
+  "wants": ["Hạn thanh toán", "Số chứng từ", "Đã trả"],
+  "title": "Báo cáo công nợ",
+  "tables": [
+    {"id": "receivable", "name": "Bảng phải thu", "about": "Mỗi dòng là một hóa đơn hoặc một khoản khách còn nợ", "needs": [["partner"], ["remaining"]], "main": ["amount", "remaining"], "snapshot": true,
+      "roles": ["partner", "amount", "paid", "remaining", "due", "day", "doc"]},
+    {"id": "payable", "name": "Bảng phải trả", "about": "Mỗi dòng là một hóa đơn hoặc một khoản còn nợ nhà cung cấp", "main": ["amount", "remaining"], "snapshot": true,
+      "roles": ["partner", "amount", "paid", "remaining", "due", "day", "doc"]}
+  ],
+  "fields": [
+    {"id": "remark", "title": "Nhận xét", "kind": "text", "free": true, "about": "Hai đến ba câu về tình hình công nợ. Chỉ dùng con số có trong bảng, chép đúng từng số, không tự tính"},
+    {"id": "risks", "title": "Khoản cần lưu ý", "kind": "text", "free": true, "about": "Mỗi mục là một khoản hoặc một khách cần theo dõi, nhiều nhất bốn mục. Nêu trước tiên khoản lớn nhất và khoản quá hạn lâu nhất"},
+    {"id": "next", "title": "Việc cần làm", "kind": "text", "free": true, "about": "Mỗi mục là một việc, ví dụ nhắc khách nào, đối chiếu khoản nào. Nhiều nhất bốn mục"}
+  ],
+  "blocks": [
+    {"kind": "figures", "figures": [
+      {"metric": "debt.owed", "label": "Còn phải thu"},
+      {"metric": "debt.overdue", "label": "Phải thu đã quá hạn"},
+      {"metric": "debt.overdue_rate", "label": "Tỷ lệ phải thu quá hạn"},
+      {"metric": "debt.due_soon", "label": "Phải thu đến hạn trong 7 ngày"},
+      {"metric": "debt.debtors", "label": "Khách còn nợ", "unit": "khách"},
+      {"metric": "debt.owed", "label": "Còn phải trả", "table": "payable"},
+      {"metric": "debt.overdue", "label": "Phải trả đã quá hạn", "table": "payable"},
+      {"metric": "debt.due_soon", "label": "Phải trả đến hạn trong 7 ngày", "table": "payable"}
+    ]},
+    {"kind": "text", "title": "Nhận xét", "field": "remark"},
+    {"kind": "ageing", "title": "Tuổi nợ phải thu", "metric": "debt.owed", "half": true},
+    {"kind": "ageing", "title": "Tuổi nợ phải trả", "table": "payable", "metric": "debt.owed", "half": true},
+    {"kind": "chart", "title": "Khách hàng còn nợ nhiều nhất", "form": "bar", "metric": "debt.owed", "where": "owed", "by": "partner", "top": 8, "half": true},
+    {"kind": "chart", "title": "Nhà cung cấp còn phải trả nhiều nhất", "table": "payable", "form": "bar", "metric": "debt.owed", "where": "owed", "by": "partner", "top": 8, "half": true},
+    {"kind": "table", "title": "Khoản phải thu đã quá hạn", "where": "overdue", "sort": "due", "limit": 15, "columns": [
+      {"role": "partner"}, {"role": "doc"}, {"role": "day"}, {"role": "due"},
+      {"label": "Còn phải thu", "role": "remaining", "sum": true},
+      {"label": "Tình trạng", "calc": "due_state"}
+    ]},
+    {"kind": "table", "title": "Khoản phải thu đến hạn trong 7 ngày", "where": "due_soon", "sort": "due", "limit": 15, "columns": [
+      {"role": "partner"}, {"role": "doc"}, {"role": "due"},
+      {"label": "Còn phải thu", "role": "remaining", "sum": true},
+      {"label": "Tình trạng", "calc": "due_state"}
+    ]},
+    {"kind": "table", "title": "Khoản phải trả đã quá hạn hoặc sắp đến hạn", "table": "payable", "where": "owed", "sort": "due", "limit": 15, "columns": [
+      {"role": "partner"}, {"role": "doc"}, {"role": "due"},
+      {"label": "Còn phải trả", "role": "remaining", "sum": true},
+      {"label": "Tình trạng", "calc": "due_state"}
+    ]},
+    {"kind": "points", "title": "Khoản cần lưu ý", "field": "risks", "tone": "warn", "half": true},
+    {"kind": "tasks", "title": "Việc cần làm", "field": "next", "half": true},
+    {"kind": "signatures", "signers": [{"label": "Người lập", "field": "prepared_by"}, {"label": "Kế toán trưởng", "field": "chief_accountant"}]}
+  ]
+}

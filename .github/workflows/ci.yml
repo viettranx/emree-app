@@ -1,0 +1,64 @@
+# Checks every pull request and every push to main. The release runs the same checks.
+name: CI
+on:
+  pull_request:
+    paths-ignore: &texts ['*.md', 'docs/building.md', 'docs/images/**', '.github/ISSUE_TEMPLATE/**', 'LICENSE']
+  push:
+    branches: [main]
+    paths-ignore: *texts
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  GOFLAGS: -mod=readonly
+
+jobs:
+  page:
+    name: Page
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/tools
+      - name: Bindings
+        run: scripts/make-bindings.sh
+      - name: Types and build
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile && pnpm run build
+      - name: Tests
+        working-directory: frontend
+        run: pnpm test
+
+  go:
+    name: Go (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/tools
+        with: { page: 'false' }
+      - name: Format
+        if: runner.os == 'Linux'
+        run: test -z "$(gofmt -l cmd internal catalogue | tee /dev/stderr)"
+      - name: Vet
+        run: go vet ./...
+      - name: Tests
+        run: go test ./...
+
+  scripts:
+    name: Scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: shellcheck -S warning scripts/*.sh

@@ -1,0 +1,128 @@
+{
+  "face": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "face.jpg"
+    }
+  },
+  "outfit": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "outfit.jpg"
+    }
+  },
+  "place": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "place.jpg"
+    }
+  },
+  "model": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "reader": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "decoder": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_image_vae_fp16.safetensors"
+    }
+  },
+  "condition": {
+    "class_type": "MiniMaxH3ImageConditioning",
+    "inputs": {
+      "clip": [
+        "reader",
+        0
+      ],
+      "vae": [
+        "decoder",
+        0
+      ],
+      "prompt": "Vertical fashion photo for an online clothing shop, taken with a phone at the model's chest height, normal lens. The woman has exactly the face and identity of <Picture 1>, a refined 21-year-old adult with airy bangs and long dark hair falling neatly behind her shoulders. She wears exactly the complete outfit laid out in <Picture 2>, every item put on properly, including the footwear and bag. The footwear is exactly the pair in <Picture 2>: the same kind, open or closed at the toe in the same way, the same height, sole and colour, the top of the foot left bare with nothing across it. One shoe is on each foot, both feet fully inside their shoes, without socks. The lower garment is exactly the kind laid out, one tube of cloth or two legs, with the same hem. The bag keeps its handles or strap at the same length. Every item keeps the same colours, pattern, fabric, cut and length, nothing added, nothing left out. Every item is there only once: a single bag, not two. She is really standing in the place of <Picture 3>, about two metres in front of the background, on its floor. The place keeps the same objects, colours and light as <Picture 3>. Pose: one hand lightly on the strap or handles of the bag, the other arm relaxed, soft smile at the camera. Her whole body from the top of her hair to the soles of her shoes is in the frame, large, filling about 85 percent of the frame height. Slim natural adult proportions, small natural head, relaxed candid posture, weight on one leg. She is lit by the same light as the place, with a soft contact shadow under her shoes. Fair even natural skin, barely any makeup, no blush. Two arms, two legs, five fingers on each hand. No glasses, no hat, no jewellery, no text, no logo, no other people.",
+      "width": 1152,
+      "height": 1536,
+      "images.image_0": [
+        "face",
+        0
+      ],
+      "images.image_1": [
+        "outfit",
+        0
+      ],
+      "images.image_2": [
+        "place",
+        0
+      ]
+    }
+  },
+  "nothing": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "condition",
+        0
+      ]
+    }
+  },
+  "sample": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "model",
+        0
+      ],
+      "positive": [
+        "condition",
+        0
+      ],
+      "negative": [
+        "nothing",
+        0
+      ],
+      "latent_image": [
+        "condition",
+        1
+      ],
+      "seed": 0,
+      "steps": 6,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+    }
+  },
+  "decode": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "sample",
+        0
+      ],
+      "vae": [
+        "decoder",
+        0
+      ]
+    }
+  },
+  "save": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "decode",
+        0
+      ],
+      "filename_prefix": "look"
+    }
+  }
+}

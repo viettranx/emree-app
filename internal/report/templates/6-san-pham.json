@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "san-pham",
+  "name": "Sản phẩm bán chạy",
+  "about": "Mặt hàng nào bán chạy, mặt hàng nào bán chậm.",
+  "icon": "package",
+  "needs": ["Tên hàng", "Thành tiền"],
+  "wants": ["Ngày", "Số lượng", "Giá vốn", "Nhóm hàng"],
+  "title": "Báo cáo sản phẩm",
+  "tables": [
+    {"id": "sales", "name": "Bảng bán hàng", "about": "Mỗi dòng là một mặt hàng trong đơn", "main": ["amount"], "needs": [["product"], ["amount"]], "roles": ["amount", "day", "product", "customer", "order", "category", "branch", "channel", "staff", "quantity", "price", "discount", "cost", "unit_cost", "status"]}
+  ],
+  "period": {"role": "day", "preset": "latest_month", "compare": "before"},
+  "fields": [
+    {"id": "remark", "title": "Nhận xét", "kind": "text", "free": true, "about": "Hai đến ba câu về các sản phẩm bán được. Chỉ dùng con số có trong bảng, chép đúng từng số, không tự tính"},
+    {"id": "risks", "title": "Điều cần lưu ý", "kind": "text", "free": true, "about": "Mỗi dòng một ý, nhiều nhất bốn ý. Không đoán lý do"}
+  ],
+  "blocks": [
+    {"kind": "figures", "figures": [{"metric": "sales.revenue", "trend": true}, {"metric": "sales.units"}, {"label": "Số mặt hàng bán được", "op": "distinct", "role": "product", "where": "sold", "unit": "mặt hàng", "compare": "before"}, {"metric": "sales.profit"}, {"metric": "sales.margin"}]},
+    {"kind": "text", "title": "Nhận xét", "field": "remark"},
+    {"kind": "chart", "title": "Doanh thu theo {product}", "form": "bar", "metric": "sales.revenue", "where": "sold", "by": "product", "top": 6, "half": true},
+    {"kind": "chart", "title": "Doanh thu theo {category}", "metric": "sales.revenue", "where": "sold", "by": "category", "top": 6, "half": true},
+    {"kind": "chart", "title": "Doanh thu theo thời gian và {category}", "form": "stack", "metric": "sales.revenue", "by": "day", "split": "category"},
+    {"kind": "watch", "title": "Nhóm hàng thay đổi nhiều nhất", "metric": "sales.revenue", "watch": ["category", "product"]},
+    {"kind": "table", "title": "Chi tiết từng sản phẩm", "where": "sold", "by": "product", "top": 20, "classes": true, "trend": true, "columns": [{"metric": "sales.revenue"}, {"metric": "sales.units", "label": "Đã bán"}, {"metric": "sales.profit"}, {"metric": "sales.margin", "label": "Tỷ lệ lãi"}]},
+    {"kind": "points", "title": "Điều cần lưu ý", "field": "risks", "tone": "warn"}
+  ]
+}

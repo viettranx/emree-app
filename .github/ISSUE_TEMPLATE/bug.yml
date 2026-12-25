@@ -1,0 +1,40 @@
+name: Problem report
+description: Something does not work as it should. / Báo lỗi (viết tiếng Việt cũng được).
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. English and Vietnamese are both fine. **Issues are public**: leave out names, documents and keys. [What to look at first](https://github.com/viettranx/emree-app/blob/main/docs/reporting-problems.md)
+  - type: checkboxes
+    attributes:
+      label: Before you write
+      options:
+        - { label: I use the newest version of Emree., required: true }
+        - { label: I found no issue about the same problem., required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: What did you do?, description: Step by step from the start of the app., placeholder: "1. Open Workflows\n2. Choose Meeting minutes\n3. …" }
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes: { label: What happened, and what did you expect?, description: Copy the message on the screen word for word. }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version of Emree, description: At the bottom left of the window., placeholder: 0.1.0 }
+    validations: { required: true }
+  - type: dropdown
+    id: system
+    attributes: { label: System, options: [macOS, Windows, Ubuntu, Another Linux] }
+    validations: { required: true }
+  - type: input
+    id: computer
+    attributes: { label: Version of the system, graphics card and memory, placeholder: "Windows 11, RTX 4070 12 GB, 32 GB RAM" }
+    validations: { required: true }
+  - type: input
+    id: model
+    attributes: { label: Model in use, placeholder: Gemma 4 12B Q4 }
+  - type: textarea
+    id: files
+    attributes: { label: Problem report file and pictures, description: "Settings > Data and storage > Problem report file. Read it before you attach it." }

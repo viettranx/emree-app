@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "khach-hang",
+  "name": "Khách hàng",
+  "about": "Khách nào mua nhiều nhất, có bao nhiêu khách mới, khách nào lâu chưa quay lại.",
+  "icon": "users",
+  "needs": ["Tên khách", "Thành tiền"],
+  "wants": ["Ngày", "Mã đơn", "Nhóm hàng"],
+  "title": "Báo cáo khách hàng",
+  "tables": [
+    {"id": "sales", "name": "Bảng bán hàng", "about": "Mỗi dòng là một mặt hàng trong đơn", "main": ["amount"], "needs": [["customer"], ["amount"]], "roles": ["amount", "day", "customer", "order", "province", "branch", "channel", "staff", "product", "category", "quantity", "price", "discount", "status"]}
+  ],
+  "period": {"role": "day", "preset": "latest_month", "compare": "before"},
+  "fields": [
+    {"id": "remark", "title": "Nhận xét", "kind": "text", "free": true, "about": "Hai đến ba câu về khách mua hàng. Chỉ dùng con số có trong bảng, chép đúng từng số, không tự tính"},
+    {"id": "risks", "title": "Điều cần lưu ý", "kind": "text", "free": true, "about": "Mỗi dòng một ý, nhiều nhất bốn ý. Không đoán lý do"}
+  ],
+  "blocks": [
+    {"kind": "figures", "figures": [{"metric": "cust.buyers"}, {"metric": "cust.new"}, {"metric": "cust.repeat_rate"}, {"metric": "sales.revenue", "trend": true}, {"metric": "sales.aov"}]},
+    {"kind": "text", "title": "Nhận xét", "field": "remark"},
+    {"kind": "panels", "title": "Doanh thu và số khách mua theo thời gian", "by": "day", "grain": "month", "history": true, "series": [{"metric": "sales.revenue"}, {"metric": "cust.buyers"}]},
+    {"kind": "chart", "title": "Khách mua nhiều nhất", "form": "bar", "metric": "sales.revenue", "where": "sold", "by": "customer", "top": 5, "half": true},
+    {"kind": "chart", "title": "Số khách theo {by}", "form": "bar", "metric": "cust.buyers", "where": "sold", "by": ["province", "branch", "channel"], "top": 8, "half": true},
+    {"kind": "table", "title": "Chi tiết từng khách hàng", "where": "sold", "by": "customer", "top": 20, "classes": true, "trend": true, "columns": [{"metric": "sales.revenue"}, {"metric": "sales.orders", "label": "Số đơn"}, {"metric": "sales.aov", "label": "Trung bình mỗi đơn"}, {"label": "Lần mua cuối", "op": "latest_day", "role": "day", "kind": "day"}]},
+    {"kind": "points", "title": "Điều cần lưu ý", "field": "risks", "tone": "warn"}
+  ]
+}

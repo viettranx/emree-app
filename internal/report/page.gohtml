@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="{{language}}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{.CSP}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="{{.Scheme}}">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<title>{{.Title}}</title>
+<style>{{.CSS}}</style>
+</head>
+<body{{with .Class}} class="{{.}}"{{end}}>
+<svg class="sprite" aria-hidden="true">
+<symbol id="i-up" viewBox="0 0 10 10"><path d="M5 1.5 9.2 8.5H.8z"/></symbol>
+<symbol id="i-down" viewBox="0 0 10 10"><path d="M5 8.5.8 1.5h8.4z"/></symbol>
+<symbol id="i-flat" viewBox="0 0 10 10"><path d="M1 4h8v2H1z"/></symbol>
+<symbol id="i-good" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.2"/><path d="m5.8 9.3 2.2 2.2 4.2-4.6"/></symbol>
+<symbol id="i-bad" viewBox="0 0 18 18"><path d="M9 2.2 16.3 15H1.7z"/><path d="M9 7.2v3.6M9 12.9v.1"/></symbol>
+<symbol id="i-warn" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.2"/><path d="M9 5.4v4.2M9 12.4v.1"/></symbol>
+<symbol id="i-neutral" viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.6"/></symbol>
+<symbol id="i-box" viewBox="0 0 18 18"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="4"/></symbol>
+<symbol id="i-done" viewBox="0 0 18 18"><rect x="2.2" y="2.2" width="13.6" height="13.6" rx="4"/><path d="m5.6 9.3 2.3 2.3 4.5-4.9"/></symbol>
+<symbol id="i-who" viewBox="0 0 12 12"><circle cx="6" cy="4" r="2.2"/><path d="M1.8 10.8c.5-2.2 2.2-3.3 4.2-3.3s3.7 1.1 4.2 3.3"/></symbol>
+<symbol id="i-day" viewBox="0 0 12 12"><rect x="1.4" y="2.2" width="9.2" height="8.4" rx="2"/><path d="M1.4 5h9.2M4 1v2.2M8 1v2.2"/></symbol>
+<symbol id="i-note" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.8"/><path d="M7 6.4v3.4M7 4.2v.1"/></symbol>
+</svg>
+<main class="page">
+<header class="head"><div>
+{{with .Head.Organisation}}<p class="org">{{.}}</p>{{end}}
+{{with .Head.Title}}<h1>{{.}}</h1>{{end}}
+{{with .Head.Subtitle}}<p class="sub">{{.}}</p>{{end}}
+</div>{{if not .Views}}{{template "facts" .Facts}}{{end}}
+</header>
+{{if .Views}}<fieldset class="set">{{range .Views}}<input class="vr" type="radio" name="v" id="v{{.N}}"{{if eq .N 0}} checked{{end}}>{{end}}
+<div class="switch"><p>{{t "Xem số liệu của"}}</p>{{range .Views}}<label for="v{{.N}}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m2.5 7.5 3 3 6-7"/></svg>{{.Label}}</label>{{end}}</div>
+<div class="views">{{range .Views}}<div class="view">{{template "facts" .Facts}}{{template "body" .}}</div>
+{{end}}</div></fieldset>{{else}}{{template "body" .Body}}{{end}}
+{{with .Footer}}<footer class="foot">{{range .}}<p>{{.}}</p>{{end}}</footer>{{end}}
+</main>
+</body>
+</html>
+{{define "facts"}}{{with .}}<dl class="facts">{{range .}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl>{{end}}{{end}}
+
+{{define "body"}}{{if .Blocks}}<div class="blocks">
+{{range .Blocks}}{{template "block" .}}
+{{end}}</div>{{end}}
+{{with .How}}<details class="how"><summary>{{t "Cách tính và lưu ý"}}</summary>{{template "how" .}}</details>
+<section class="how paper"><h2>{{t "Cách tính và lưu ý"}}</h2>{{template "how" .}}</section>{{end}}{{end}}
+
+{{define "name"}}{{if .Only}}<a data-only="{{.Only}}" role="button" tabindex="0">{{whole .Label}}</a>{{else}}{{whole .Label}}{{end}}{{end}}
+
+{{define "how"}}{{with .Notices}}<ul>{{range .}}<li>{{.}}</li>{{end}}</ul>{{end}}{{with .Methods}}<dl>{{range .}}<div><dt>{{.Name}}</dt><dd>{{.About}}</dd></div>{{end}}</dl>{{end}}{{end}}
+
+{{define "note"}}{{with .}}<p class="bn"><svg><use href="#i-note"/></svg><span>{{unbroken .}}</span></p>{{end}}{{end}}
+
+{{define "block"}}
+{{- if eq .Kind "figures"}}<section class="block figures {{.Span}}"{{with .ID}} data-b="{{.}}"{{end}}>{{with .Title}}<h2>{{.}}</h2>{{end}}
+<div class="figs card k{{.Across}}">{{range .Figures}}
+<div class="fig"><p class="l">{{.Label}}</p><p class="v" title="{{.Full}}">{{.Value}}{{with .Unit}}<span class="u">{{.}}</span>{{end}}</p>
+{{- with .Delta}}<p class="d"><b class="pill {{.Tone}}"><svg><use href="#i-{{.Dir}}"/></svg>{{.Text}}</b><span title="{{.Full}}">{{against .Before}}</span></p>{{end}}
+{{- with .Hint}}<p class="h">{{.}}</p>{{end}}
+{{- $of := .SparkOf}}{{with .Spark}}<svg class="spark s0" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="{{$of}}"><title>{{$of}}</title><polygon class="area" points="0,34 {{.}} 100,34"/><polyline class="ln" points="{{.}}"/></svg>{{end}}</div>{{end}}
+</div>{{template "note" .Note}}</section>
+{{- else if eq .Kind "note"}}<p class="block plain {{.Span}}"{{with .ID}} data-b="{{.}}"{{end}}>{{.Text}}</p>
+{{- else if eq .Kind "signatures"}}<section class="block signs {{.Span}}"{{with .ID}} data-b="{{.}}"{{end}}>{{range .Signers}}<div><b>{{.Role}}</b><small>{{t "(Ký, ghi rõ họ tên)"}}</small><p>{{.Name}}</p></div>{{end}}</section>
+{{- else}}<section class="block card {{.Span}}{{if .Long}} long{{end}}{{with .Tint}} tint {{.}}{{end}}"{{with .ID}} data-b="{{.}}"{{end}}>{{with .Title}}<h2>{{.}}</h2>{{end}}
+{{- with .Key}}<ul class="list key">{{range .}}<li class="{{.Tone}}"><svg class="i"><use href="#i-{{.Tone}}"/></svg><div>{{.Text}}</div></li>{{end}}</ul>{{end}}
+{{- if .Panels}}{{range .Panels}}<div class="panel"><h3>{{.Title}}</h3>{{template "plot" .}}</div>{{end}}{{template "twin" .}}
+{{- else if .Steps}}{{template "fall" .}}{{template "twin" .}}
+{{- else if .Tree}}{{template "tree" .}}{{template "twin" .}}
+{{- else if .Calendar}}{{template "calendar" .}}<ul class="legend under heat"><li>{{t "Ít"}}</li><li><i class="sw"></i><i class="sw"></i><i class="sw"></i><i class="sw"></i></li><li>{{t "Nhiều"}}</li></ul>{{template "twin" .}}
+{{- else if .Ring}}{{template "ring" .}}
+{{- else if .Plot}}{{template "plot" .}}{{template "twin" .}}
+{{- else if .Bars}}<div class="cq"><div class="rows rank">{{range .Bars}}<div class="one"><span class="n{{if .Rest}} rest{{end}}">{{with .Mono}}<i class="mono">{{.}}</i>{{end}}<span>{{template "name" .}}</span></span><svg class="m s0{{if .Rest}} rest{{end}}" aria-hidden="true">{{if .Zero}}<line class="base" x1="{{.Zero}}" x2="{{.Zero}}" y1="-3" y2="11"/>{{else}}<rect class="track" width="100%" height="8" rx="4"/>{{end}}<rect class="bar" x="{{.X}}" width="{{.W}}" height="8" rx="4"/></svg><span class="x" title="{{.Full}}">{{.Value}}</span></div>{{end}}</div></div>
+{{- else if .Meters}}<div class="cq"><div class="rows">{{range .Meters}}<div class="one"><span class="n">{{with .Mono}}<i class="mono">{{.}}</i>{{end}}<span>{{template "name" .}}</span></span><svg class="m" aria-hidden="true">{{if .Cells}}{{range .Cells}}<rect class="cell{{if .On}} on{{end}}" x="{{.X}}" width="{{.W}}" y="-2" height="12" rx="5"/>{{end}}{{else if .W}}<rect class="track" width="100%" height="8" rx="4"/><rect class="fill {{.Tone}}" width="{{.W}}" height="8" rx="4"/>{{with .Goal}}<line class="goal" x1="{{.}}" x2="{{.}}" y1="-3" y2="11"/>{{end}}{{end}}</svg><span class="x" title="{{.Full}}">{{.Value}}{{with .Detail}}<small>{{.}}</small>{{end}}</span></div>{{end}}</div></div>
+{{- else if .Parts}}<div class="cq"><svg class="seg" aria-hidden="true">{{range .Parts}}<rect class="{{.Class}}" x="{{.X}}" width="{{.W}}" height="14" rx="4"/>{{end}}</svg>
+<div class="parts{{if not .Counted}} nc{{end}}">{{$counted := .Counted}}{{range .Parts}}<i class="sw {{.Class}}"></i><span class="n">{{template "name" .}}</span>{{if $counted}}<span class="q">{{.Count}}</span>{{end}}<span class="x" title="{{.Full}}">{{.Value}}</span><span class="p">{{.Share}}</span>{{end}}
+{{- with .Whole}}<span class="sum">{{t "Tổng cộng"}}</span>{{if $counted}}<span class="q">{{.Count}}</span>{{end}}<span class="x" title="{{.Full}}">{{.Value}}</span><span class="p">100%</span>{{end}}</div></div>
+{{- else if .Table}}{{template "table" .Table}}
+{{- else if eq .Kind "points"}}<ul class="list">{{range .Items}}<li class="{{.Tone}}"><svg class="i"><use href="#i-{{.Tone}}"/></svg><div>{{.Text}}{{with .Detail}}<small>{{.}}</small>{{end}}</div></li>{{end}}</ul>
+{{- else if eq .Kind "tasks"}}<ul class="list">{{range .Items}}<li>{{if .Done}}<svg class="i on"><use href="#i-done"/></svg>{{else}}<svg class="i box"><use href="#i-box"/></svg>{{end}}<div><span{{if .Done}} class="done"{{end}}>{{.Text}}</span>{{with .Detail}}<small>{{.}}</small>{{end}}
+{{- if or .Who .Due}}<p class="meta">{{with .Who}}<span class="who"><svg><use href="#i-who"/></svg>{{.}}</span>{{end}}{{if .Due}}<span class="{{if .Late}}badge bad{{else}}who{{end}}"><svg><use href="#i-day"/></svg>{{.Due}}</span>{{end}}</p>{{end}}</div></li>{{end}}</ul>
+{{- else if eq .Kind "timeline"}}<ol class="tl">{{range $item := .Items}}<li class="{{.Tone}}"><time>{{.When}}</time><span class="rail"><i></i></span><div class="e">{{.Text}}{{with .Detail}}<small>{{.}}</small>{{end}}{{with .Who}}<p class="meta"><span class="badge {{$item.Tone}}"><svg><use href="#i-{{$item.Tone}}"/></svg>{{.}}</span></p>{{end}}</div></li>{{end}}</ol>
+{{- else if .Marked}}<div class="md">{{range .Marked}}{{template "md" .}}{{end}}</div>
+{{- end}}{{template "note" .Note}}</section>
+{{- end}}{{end}}
+
+{{define "plot"}}{{with .Legend}}<ul class="legend">{{range .}}<li><i class="sw {{.Class}}"></i><span>{{template "name" .}}</span>{{with .Value}}<b>{{.}}</b>{{end}}</li>{{end}}</ul>{{end}}
+{{- with .Plot}}<div class="plot"><svg width="{{.AxisWidth}}" height="{{.Height}}" aria-hidden="true">{{range .Ticks}}<text x="{{$.Plot.AxisText}}" y="{{.TextY}}" text-anchor="end">{{.Label}}</text>{{end}}</svg>
+<div class="canvas"><svg height="{{.Height}}" role="img" aria-label="{{$.Title}}">{{range .Ticks}}<line class="{{if .Zero}}base{{else}}grid{{end}}" x1="0" x2="100%" y1="{{.Y}}" y2="{{.Y}}"/>{{end}}
+{{- range .Lines}}<svg class="{{.Class}}" width="100%" height="{{$.Plot.Height}}" viewBox="0 0 100 {{$.Plot.Height}}" preserveAspectRatio="none">{{with .Area}}<polygon class="area" points="{{.}}"/>{{end}}<polyline class="ln" points="{{.Points}}"/>{{with .Last}}<polyline class="ln open" points="{{.}}"/>{{end}}</svg>{{end}}
+{{- range .Slots}}<svg x="{{.X}}" overflow="visible">{{if .Guide}}<line class="guide {{.Show}}" x1="0" x2="0" y1="18" y2="{{.Guide}}"/>{{end}}{{range .Marks}}{{if .Path}}<path class="bar {{.Class}}{{with .Wide}} {{.}}{{end}}{{if .Open}} open{{end}}" d="{{.Path}}"/>{{end}}{{if .Dot}}<circle class="dot {{.Class}}" cy="{{.Y}}" r="4"/>{{end}}{{if .Label}}<text class="val {{.Show}}" x="{{.LabelX}}" y="{{.LabelY}}" text-anchor="{{.Anchor}}">{{.Label}}</text>{{end}}{{end}}
+{{- if .Label}}<text class="{{.Show}}"{{with .Shift}} x="{{.}}"{{end}} y="{{$.Plot.LabelY}}" text-anchor="middle">{{.Label}}</text>{{end}}</svg>{{end}}</svg></div></div>{{end}}{{end}}
+
+{{define "twin"}}{{if .Twin}}<details><summary>{{t "Bảng số"}}</summary>{{template "table" .Twin}}</details>{{end}}{{end}}
+
+{{define "fall"}}<div class="cq"><div class="fallrows {{.Narrow}}">{{range .Steps}}<span class="n">{{if .Total}}<b>{{.Label}}</b>{{else}}{{.Label}}{{end}}</span><svg class="m {{.Class}}" aria-hidden="true"><rect class="stepbar" x="{{.RowX}}" width="{{.RowW}}" height="14" rx="2"/></svg><span class="x {{.Class}}">{{.Text}}</span>{{end}}</div><div class="fallbox {{.Narrow}}"><svg width="100%" height="{{.FallHeight}}" role="img" aria-label="{{.Title}}"><line class="base" x1="0" x2="100%" y1="{{.FallZero}}" y2="{{.FallZero}}"/>
+{{- range .Steps}}<rect class="stepbar {{.Class}}" x="{{.X}}" width="{{.W}}" y="{{.Y}}" height="{{.H}}" rx="2"/><text class="step {{.Class}}" x="{{.Mid}}" y="{{.TextY}}" text-anchor="middle">{{.Text}}</text>{{with .Link}}<line class="link" x1="{{.X1}}" x2="{{.X2}}" y1="{{.Y}}" y2="{{.Y}}"/>{{end}}{{end}}</svg>
+<div class="steps" aria-hidden="true">{{range .Steps}}{{if .Total}}<b>{{.Label}}</b>{{else}}<span>{{.Label}}</span>{{end}}{{end}}</div></div></div>{{end}}
+
+{{define "ring"}}<div class="cq"><div class="ring"><svg viewBox="0 0 200 200" role="img" aria-label="{{.Title}}">{{range .Ring}}<circle class="{{.Class}}" cx="100" cy="100" r="78" stroke-dasharray="{{.Dash}}" stroke-dashoffset="{{.Offset}}" transform="rotate(-90 100 100)"/>{{end}}
+{{- with .Whole}}<text class="mid" x="100" y="102" text-anchor="middle">{{.Value}}</text><text class="cap" x="100" y="123" text-anchor="middle">{{t "tổng cộng"}}</text>{{end}}</svg>
+<ul class="keys">{{range .Parts}}<li><i class="sw {{.Class}}"></i><span>{{template "name" .}}</span><b>{{.Share}}</b><small title="{{.Full}}">{{.Value}}</small></li>{{end}}</ul></div></div>{{end}}
+
+{{define "tree"}}<div class="canvas"><svg class="tree" height="{{.TreeHeight}}" role="img" aria-label="{{.Title}}">{{range $t := .Tree}}<svg class="{{.Class}}" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}"><title>{{.Full}}</title><rect width="100%" height="100%" rx="7"/>{{if ne .NameAt "-"}}{{range .Name}}<text class="tn {{$t.NameAt}}" x="11" y="{{.Y}}">{{.Text}}</text>{{end}}{{end}}{{if ne .ValueAt "-"}}<text class="{{.ValueAt}}" x="11" y="{{.ValueY}}">{{.Value}}</text>{{end}}</svg>{{end}}</svg></div>
+{{- with .Legend}}<ul class="legend under">{{range .}}<li><i class="sw {{.Class}}"></i><span>{{.Label}}</span><b>{{.Value}}</b></li>{{end}}</ul>{{end}}{{end}}
+
+{{define "calendar"}}{{with .Calendar}}<svg class="cal" height="{{.Height}}" role="img" aria-label="{{$.Title}}">{{range .Heads}}<text class="hd" x="{{.X}}" y="13" text-anchor="middle">{{.Label}}</text>{{end}}{{range .Days}}<svg class="{{.Class}}" x="{{.X}}" y="{{.Y}}" width="14.286%" height="42"><title>{{.Full}}</title><rect width="100%" height="100%" rx="8"/><text x="10" y="16">{{.Day}}</text>{{with .Value}}<text class="cv" x="62%" y="31" text-anchor="middle">{{.}}</text>{{end}}</svg>{{end}}</svg>{{end}}{{end}}
+
+{{define "table"}}<div class="tq"><div class="tw"{{if .Wide}} tabindex="0" role="region" aria-label="{{or .Label (t "Bảng số")}}"{{end}}><table><thead><tr>{{range .Heads}}<th class="{{if .Right}}r{{end}}{{if gt (len .Text) 36}} long{{end}}{{with .Show}} {{.}}{{end}}" scope="col">{{.Text}}</th>{{end}}</tr></thead>
+<tbody>{{range .Rows}}<tr>{{range .}}{{template "cell" .}}{{end}}</tr>{{end}}{{if .Empty}}<tr><td colspan="{{len .Heads}}">{{t "Không có dòng nào."}}</td></tr>{{end}}</tbody>
+{{- with .Totals}}<tfoot><tr>{{range .}}{{template "cell" .}}{{end}}</tr></tfoot>{{end}}</table></div>{{if .Less}}<p class="less">{{t "Bảng đang hiện các cột chính. Mở trên màn hình rộng hơn để xem đủ cột."}}</p>{{end}}</div>{{end}}
+
+{{define "cell"}}<td class="{{if .Right}}r{{else if .Short}}d{{else}}t{{end}}{{with .Show}} {{.}}{{end}}">{{if .Spark}}<svg class="trend s0" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline class="ln" points="{{.Spark}}"/></svg>{{else if .Class}}<span class="abc {{.Class}}">{{.Text}}</span>{{else if .Only}}<a data-only="{{.Only}}" role="button" tabindex="0">{{whole .Text}}</a>{{else if .Tone}}<span class="badge {{.Tone}}"><svg><use href="#i-{{.Tone}}"/></svg>{{.Text}}</span>{{else}}{{whole .Text}}{{end}}</td>{{end}}
+
+{{define "md"}}{{if eq .Tag "h3"}}<h3>{{template "spans" .Spans}}</h3>{{else if eq .Tag "h4"}}<h4>{{template "spans" .Spans}}</h4>{{else if eq .Tag "ul"}}<ul>{{range .Items}}<li>{{template "spans" .}}</li>{{end}}</ul>{{else if eq .Tag "ol"}}<ol>{{range .Items}}<li>{{template "spans" .}}</li>{{end}}</ol>{{else}}<p>{{template "spans" .Spans}}</p>{{end}}{{end}}
+
+{{define "spans"}}{{range .}}{{if .Bold}}<strong>{{.Text}}</strong>{{else if .Italic}}<em>{{.Text}}</em>{{else if .Break}}<br>{{else}}{{.Text}}{{end}}{{end}}{{end}}

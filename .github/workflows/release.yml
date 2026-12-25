@@ -1,0 +1,197 @@
+# A tag such as v1.2.3 on main builds, checks and publishes a release. Started by hand, it does everything except publish.
+name: Release
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      version: { description: Version for the trial, default: 0.0.1, required: true }
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - id: version
+        env:
+          WANT: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
+        run: |
+          version=${WANT#v}
+          echo "$version" | grep -Eqx '(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)' || { echo "::error::$WANT is not a version like v1.2.3"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::the tag is not on main"; exit 1; }
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  checks: # beside the builds, so it costs no time; nothing is published before it is done
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  mac:
+    needs: version
+    runs-on: macos-15
+    environment: release
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/tools
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: engines, key: "engines-mac-${{ hashFiles('scripts/engines.txt') }}" }
+      - run: scripts/get-engines.sh mac engines
+      - run: scripts/build-mac.sh out "$PWD/engines/engine" "$PWD/engines/speech"
+      - name: Sign, ask Apple, pack
+        env:
+          CERTIFICATE: ${{ secrets.MAC_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+        run: |
+          [ -n "$CERTIFICATE" ] && [ -n "$APPLE_PASSWORD" ] || { echo "::error::the secrets for signing are missing"; exit 1; }
+          chain="$RUNNER_TEMP/sign.keychain-db" pass=$(uuidgen)
+          security create-keychain -p "$pass" "$chain"
+          security set-keychain-settings -lut 3600 "$chain"
+          security unlock-keychain -p "$pass" "$chain"
+          echo "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/sign.p12"
+          security import "$RUNNER_TEMP/sign.p12" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign -k "$chain" > /dev/null
+          rm "$RUNNER_TEMP/sign.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$pass" "$chain" > /dev/null
+          security list-keychains -d user -s "$chain" login.keychain-db
+          team=$(security find-identity -v -p codesigning "$chain" | sed -n 's/.*Developer ID Application: .*(\([A-Z0-9]*\)).*/\1/p' | head -1)
+          [ -n "$team" ] || { echo "::error::no Developer ID Application certificate in the secret"; exit 1; }
+          xcrun notarytool store-credentials release --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$team" --keychain "$chain"
+          mkdir packages
+          NOTARY_PROFILE=release NOTARY_KEYCHAIN="$chain" scripts/build-dmg.sh out/*.app packages/emree-local-ai-mac-arm64.dmg packages/emree-local-ai-mac-arm64.zip
+      - name: Try the packages
+        run: |
+          spctl --assess --type open --context context:primary-signature packages/*.dmg
+          mkdir try && ditto -x -k packages/*.zip try
+          app=$(echo try/*.app)
+          spctl --assess --type execute "$app"
+          "$app/Contents/MacOS/engine/llama-server" --version
+          [ "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$VERSION" ]
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: mac, path: packages/*, if-no-files-found: error, compression-level: 0, retention-days: 7 }
+
+  ubuntu: # on the oldest Ubuntu that is supported, because the package asks for the libraries it was built with
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/tools
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: engines, key: "engines-linux-${{ hashFiles('scripts/engines.txt') }}" }
+      - run: scripts/get-engines.sh linux engines
+      - run: scripts/build-deb.sh packages "$PWD/engines/engine" "$PWD/engines/speech"
+      - name: Try the package
+        run: |
+          sudo apt-get install -yq --no-install-recommends ./packages/*.deb
+          /usr/lib/emree-local-ai/engine/llama-server --version
+          [ "$(dpkg-query -W -f '${Version}' emree-local-ai)" = "$VERSION" ]
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: ubuntu, path: packages/*.deb, if-no-files-found: error, compression-level: 0, retention-days: 7 }
+
+  windows: # built on Linux, which is faster and has the same result
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/tools
+      - run: sudo apt-get install -yq --no-install-recommends nsis
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: engines, key: "engines-windows-${{ hashFiles('scripts/engines.txt') }}" }
+      - run: scripts/get-engines.sh windows engines
+      - run: scripts/build-windows.sh out
+      - run: scripts/build-windows-setup.sh out/LocalAI-windows engines/engine engines/speech packages/emree-local-ai-windows-x64-setup.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: windows, path: packages/*.exe, if-no-files-found: error, compression-level: 0, retention-days: 7 }
+
+  try-windows:
+    needs: windows
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: windows }
+      - name: Install, update, remove
+        shell: pwsh
+        run: |
+          $setup = (Get-Item *-setup.exe).FullName
+          $app = "$env:LOCALAPPDATA\Programs\Emree - Local AI"
+          function Run($file, $arguments) {
+            $p = Start-Process $file -ArgumentList $arguments -PassThru
+            if (-not $p.WaitForExit(180000)) { throw "$file did not end" }
+            if ($p.ExitCode -ne 0) { throw "$file ended with $($p.ExitCode)" }
+          }
+          Run $setup '/S'
+          & "$app\engine\llama-server.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw 'the engine does not start' }
+          Set-Content "$app\left-over.txt" x
+          Run $setup '/S', '/UPDATE'
+          if (Test-Path "$app\left-over.txt") { throw 'the old version was not replaced' }
+          if ((Test-Path "$app.new") -or (Test-Path "$app.old")) { throw 'a folder of the update was left behind' }
+          Start-Sleep 5
+          Get-Process | Where-Object { $_.Path -like "$app\*" } | Stop-Process -Force
+          Start-Sleep 2
+          # The uninstaller copies itself and returns at once, so its work is awaited.
+          Start-Process "$app\uninstall.exe" -ArgumentList '/S'
+          for ($i = 0; $i -lt 60 -and (Test-Path $app); $i++) { Start-Sleep 1 }
+          if (Test-Path $app) { throw 'the app was not removed' }
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [version, checks, mac, ubuntu, try-windows]
+    runs-on: ubuntu-24.04
+    environment: release
+    timeout-minutes: 15
+    permissions:
+      contents: write # the release
+      id-token: write # the proof of where the packages come from
+      attestations: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version-file: go.mod }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { path: packages, merge-multiple: true }
+      - name: Sign the list for updates
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: go run ./cmd/make-update list packages "$VERSION"
+      - run: cd packages && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS . && cat SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: 'packages/*' }
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Everything is uploaded to a draft first: apps never see a release that is not complete.
+          state=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          [ "$state" != false ] || { echo "::error::$TAG is published already"; exit 1; }
+          [ "$state" != true ] || gh release delete "$TAG" --yes
+          gh release create "$TAG" packages/* --draft --verify-tag --title "$TAG" --generate-notes
+          gh release edit "$TAG" --draft=false --latest

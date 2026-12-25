@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "tai-chinh",
+  "name": "Thu chi và lãi lỗ",
+  "about": "Tổng thu, tổng chi theo từng khoản mục và số còn lại.",
+  "icon": "banknote",
+  "needs": ["Ngày", "Thu hoặc Chi"],
+  "wants": ["Khoản mục", "Diễn giải"],
+  "title": "Báo cáo thu chi và dòng tiền",
+  "tables": [
+    {"id": "cash", "name": "Sổ thu chi", "about": "Mỗi dòng là một khoản thu hoặc một khoản chi", "needs": [["day"], ["income", "expense"]], "main": ["income", "expense"],
+      "roles": ["day", "income", "expense", "category", "note"]},
+    {"id": "previous", "name": "Sổ thu chi kỳ trước", "about": "Có các cột giống sổ thu chi", "roles": []}
+  ],
+  "period": {"role": "day", "preset": "latest_month", "compare": "before"},
+  "fields": [
+    {"id": "remark", "title": "Nhận xét", "kind": "text", "free": true, "about": "Hai đến ba câu về thu, chi và dòng tiền. Chỉ dùng con số có trong bảng, chép đúng từng số, không tự tính"},
+    {"id": "highlights", "title": "Điểm tích cực", "kind": "text", "free": true, "about": "Chỉ ghi điều tốt lên hoặc đứng đầu, không ghi điều giảm sút. Mỗi mục là một ý, nhiều nhất bốn mục"},
+    {"id": "risks", "title": "Rủi ro", "kind": "text", "free": true, "about": "Mỗi mục là một ý, nhiều nhất bốn mục. Không đoán lý do"}
+  ],
+  "blocks": [
+    {"kind": "figures", "figures": [
+      {"metric": "cash.in", "trend": true},
+      {"metric": "cash.out", "trend": true},
+      {"metric": "cash.net"},
+      {"metric": "cash.cost_ratio"}
+    ]},
+    {"kind": "text", "title": "Nhận xét", "field": "remark"},
+    {"kind": "chart", "title": "Thu và chi theo thời gian", "form": "mirror", "by": "day", "series": [
+      {"metric": "cash.in", "label": "Thu"}, {"metric": "cash.out", "label": "Chi"}
+    ]},
+    {"kind": "chart", "title": "Dòng tiền lũy kế", "form": "line", "metric": "cash.net", "by": "day", "running": true, "label": "Thu trừ chi, cộng dồn từ đầu kỳ", "half": true},
+    {"kind": "share", "title": "Cơ cấu khoản chi", "metric": "cash.out", "where": "+expense", "form": "donut", "by": "category", "top": 5, "half": true},
+    {"kind": "waterfall", "title": "Từ tổng thu đến số còn lại", "top": 5, "steps": [
+      {"metric": "cash.in", "total": true}, {"metric": "cash.out", "down": true, "by": "category"}, {"metric": "cash.net", "total": true}
+    ]},
+    {"kind": "chart", "title": "Nguồn thu lớn nhất", "form": "bar", "metric": "cash.in", "where": "+income", "by": "category", "top": 6, "half": true},
+    {"kind": "table", "title": "Thu chi theo khoản mục", "by": "category", "top": 12, "columns": [
+      {"metric": "cash.in", "label": "Thu"}, {"metric": "cash.out", "label": "Chi"}, {"metric": "cash.net"}
+    ]},
+    {"kind": "table", "title": "Khoản chi lớn nhất", "where": "+expense", "sort": "-expense", "limit": 10, "columns": [
+      {"role": "day"}, {"role": "category"}, {"role": "note"}, {"role": "expense", "sum": true}
+    ]},
+    {"kind": "points", "title": "Điểm tích cực", "field": "highlights", "tone": "good", "half": true},
+    {"kind": "points", "title": "Rủi ro", "field": "risks", "tone": "bad", "half": true},
+    {"kind": "signatures", "signers": [{"label": "Người lập", "field": "prepared_by"}, {"label": "Kế toán trưởng", "field": "chief_accountant"}, {"label": "Giám đốc", "field": "director"}]}
+  ]
+}

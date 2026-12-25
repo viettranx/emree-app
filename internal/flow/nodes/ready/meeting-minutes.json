@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "meeting-minutes",
+  "rev": 3,
+  "name": "Biên bản cuộc họp",
+  "about": "Đưa file ghi âm vào, nhận biên bản có vấn đề, quyết định và việc cần làm của từng người",
+  "icon": "audio-lines",
+  "group": "Văn phòng",
+  "nodes": [
+    {"id": "media", "type": "in.media@1", "title": "Ghi âm hoặc video", "params": {"name": "Ghi âm hoặc video"}, "pos": [0, 0]},
+    {"id": "name", "type": "in.text@1", "title": "Tên cuộc họp", "params": {"name": "Tên cuộc họp", "default": "Cuộc họp", "lines": false, "max": 150}, "pos": [0, 160]},
+    {"id": "words", "type": "in.text@1", "title": "Tên người, từ riêng", "params": {"name": "Tên người, từ riêng", "required": false, "hint": "Mỗi tên một dòng, để app viết đúng khi soát lại"}, "pos": [0, 320]},
+    {"id": "care", "type": "in.text@1", "title": "Lời dặn khi rút ý", "params": {"name": "Lời dặn khi rút ý", "default": "Ghi rõ ai làm việc gì, hạn khi nào. Việc nào chưa ai nhận thì để trống, không tự đoán."}, "pos": [0, 480]},
+    {"id": "write", "type": "audio.text@1", "title": "Chép lời", "pos": [300, 80]},
+    {"id": "fix", "type": "ai.fix@1", "title": "Soát lại chữ", "pos": [600, 80]},
+    {"id": "sum", "type": "ai.ask@1", "title": "Tóm tắt", "params": {
+      "prompt": [{"text": "Đây là bản chép lời một cuộc họp. Tóm tắt cuộc họp bàn về những gì và đi đến đâu, trong 3 đến 5 câu liền mạch. Không liệt kê việc cần làm."}],
+      "length": "short", "format": "plain", "merge": "Gộp các phần thành một đoạn tóm tắt 3 đến 5 câu, bỏ ý trùng."}, "pos": [900, 0]},
+    {"id": "facts", "type": "ai.extract@1", "title": "Rút vấn đề, quyết định, việc cần làm", "params": {
+      "extra": [{"var": "v_care", "label": "Lời dặn"}],
+      "fields": [
+        {"id": "tasks", "title": "Việc cần làm", "kind": "group", "about": "Việc mà người trong cuộc họp nhận hoặc được giao", "fields": [
+          {"id": "what", "title": "Việc", "kind": "text", "free": true},
+          {"id": "who", "title": "Người làm", "kind": "text", "about": "Tên người nhận việc, đúng như được gọi trong cuộc họp"},
+          {"id": "when", "title": "Hạn", "kind": "text", "about": "Đúng như đã nói, ví dụ: thứ sáu tuần sau"}]},
+        {"id": "problems", "title": "Vấn đề", "kind": "group", "about": "Khó khăn, vướng mắc hoặc rủi ro đã được nói tới, kèm nguyên nhân nếu có người nêu. Không có thì để trống", "fields": [{"id": "text", "title": "Nội dung", "kind": "text", "free": true}]},
+        {"id": "decisions", "title": "Quyết định", "kind": "group", "about": "Điều mọi người đã chốt", "fields": [{"id": "text", "title": "Nội dung", "kind": "text", "free": true}]},
+        {"id": "open", "title": "Điểm còn mở", "kind": "group", "about": "Điều đã nói tới nhưng chưa chốt, hoặc câu hỏi chưa có câu trả lời", "fields": [{"id": "text", "title": "Nội dung", "kind": "text", "free": true}]},
+        {"id": "insights", "title": "Insight", "kind": "group", "about": "Điều đáng chú ý rút ra từ những gì đã nói: điều lặp lại, nguyên nhân chung, xu hướng. Không nhắc lại quyết định. Không có thì để trống", "fields": [{"id": "text", "title": "Nội dung", "kind": "text", "free": true}]}]}, "pos": [900, 260]},
+    {"id": "form", "type": "text.template@1", "title": "Mẫu biên bản", "params": {
+      "template": [{"text": "Ngày lập: "}, {"auto": "date"}, {"text": "\n\n## Tóm tắt\n\n"}, {"var": "v_sum", "label": "Tóm tắt"},
+        {"text": "\n\n## Vấn đề\n\n"}, {"field": "Vấn đề"}, {"text": "\n\n## Quyết định\n\n"}, {"field": "Quyết định", "empty": "Không có mục nào."}, {"text": "\n\n## Điểm còn mở\n\n"}, {"field": "Điểm còn mở", "empty": "Không có mục nào."}, {"text": "\n\n## Insight\n\n"}, {"field": "Insight"}, {"text": "\n\n## Việc cần làm"}]}, "pos": [1200, 100]},
+    {"id": "file", "type": "doc.write@1", "title": "Ghi biên bản", "params": {"format": "md", "title": [{"text": "Biên bản "}, {"var": "v_name", "label": "Tên cuộc họp"}]}, "pos": [1500, 100]},
+    {"id": "minutes", "type": "out.show@1", "title": "Biên bản", "params": {"name": "Biên bản"}, "pos": [1800, 100]},
+    {"id": "data", "type": "report.data@1", "title": "Xếp vào mẫu biên bản", "params": {"template": "bien-ban-hop", "title": [{"text": "Biên bản "}, {"var": "v_name", "label": "Tên cuộc họp"}]}, "pos": [1200, -100]},
+    {"id": "page", "type": "report.write@1", "title": "Viết trang biên bản", "pos": [1500, -100]},
+    {"id": "web", "type": "out.show@1", "title": "Biên bản để in, gửi", "params": {"name": "Biên bản để in, gửi", "answer": false}, "pos": [1800, -100]},
+    {"id": "script", "type": "doc.write@1", "title": "Ghi bản chép lời", "params": {"format": "md", "title": [{"text": "Bản chép lời "}, {"var": "v_name", "label": "Tên cuộc họp"}]}, "pos": [1200, 420]},
+    {"id": "said", "type": "out.show@1", "title": "Bản chép lời", "params": {"name": "Bản chép lời", "answer": false}, "pos": [1500, 420]},
+    {"id": "changes", "type": "out.show@1", "title": "Các chỗ đã soát", "params": {"name": "Các chỗ đã soát", "answer": false}, "pos": [1200, 620]}
+  ],
+  "edges": ["media.f>write.a", "write.t>fix.t", "words.t>fix.w", "fix.o>sum.t", "fix.o>facts.t", "care.t>facts.v_care", "sum.o>form.v_sum", "facts.d>form.d",
+    "form.t>file.t", "facts.r>file.b", "name.t>file.v_name", "file.f>minutes.v", "facts.r>data.b", "name.t>data.v_name", "data.d>page.d", "facts.d>page.w", "sum.o>page.s", "page.f>web.v", "fix.o>script.t", "name.t>script.v_name", "script.f>said.v", "fix.c>changes.v"]
+}

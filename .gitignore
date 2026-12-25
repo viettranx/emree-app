@@ -1,0 +1,41 @@
+# Packages and build output
+node_modules/
+dist/
+build/bin/
+*.exe
+*.syso
+*.app/
+
+# Models, engines and local data
+*.gguf
+*.onnx
+*.safetensors
+*.part
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# System and tools
+.DS_Store
+.claude/
+
+# The built page; the empty marker lets Go compile before the first build
+frontend/page/*
+!frontend/page/.gitkeep
+
+# Builds for trying the app out
+/out/
+
+# Sample pictures for frontend/tools; a plain picture stands in for a missing one
+/frontend/tools/photos
+
+# Made again by scripts/make-bindings.sh
+/frontend/src/api/
+
+# Test files stay on the computer they were made on; the tests that need them are skipped elsewhere
+**/testdata/

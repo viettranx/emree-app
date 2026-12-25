@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "cv-to-table",
+  "rev": 2,
+  "name": "Hồ sơ ứng viên thành bảng",
+  "about": "Đọc các hồ sơ xin việc rồi gom tên, liên lạc, kinh nghiệm vào một bảng Excel",
+  "icon": "list-checks",
+  "group": "Văn phòng",
+  "nodes": [
+    {"id": "files", "type": "in.files@1", "title": "Các hồ sơ", "params": {"name": "Các hồ sơ", "types": ["word", "pdf", "picture"], "max": 100, "hint": "Mỗi hồ sơ thành một dòng trong bảng"}, "pos": [0, 0]},
+    {"id": "read", "type": "doc.read@1", "title": "Đọc hồ sơ", "params": {"what": ["text"]}, "pos": [300, 0]},
+    {"id": "facts", "type": "ai.extract@1", "title": "Rút thông tin", "params": {
+      "extra": [{"text": "Chỉ chép lại điều có trong hồ sơ. Không nhận xét, không chấm điểm, không so sánh người này với người khác."}],
+      "fields": [
+        {"id": "name", "title": "Họ tên", "kind": "text", "about": "Tên của ứng viên"},
+        {"id": "phone", "title": "Điện thoại", "kind": "text", "about": "Chép đúng như trong hồ sơ"},
+        {"id": "mail", "title": "E-mail", "kind": "text"},
+        {"id": "years", "title": "Số năm kinh nghiệm", "kind": "number", "about": "Chỉ ghi khi hồ sơ viết rõ số năm, không tự tính"},
+        {"id": "skills", "title": "Kỹ năng", "kind": "text", "free": true, "about": "Chép đúng các kỹ năng ghi trong hồ sơ, cách nhau bằng dấu phẩy. Không thêm mức độ như “thành thạo”, “tốt” khi hồ sơ không ghi"},
+        {"id": "job", "title": "Việc gần nhất", "kind": "text", "free": true, "about": "Chức danh và nơi làm mới nhất"}]}, "pos": [600, 0]},
+    {"id": "list", "type": "table.fromlist@1", "title": "Gom thành bảng", "params": {"columns": ["Họ tên", "Điện thoại", "E-mail", "Số năm kinh nghiệm", "Kỹ năng", "Việc gần nhất"], "file_column": "Tệp hồ sơ"}, "pos": [900, 0]},
+    {"id": "excel", "type": "table.write@1", "title": "Ghi ra Excel", "params": {"sheet": [{"text": "Hồ sơ ứng viên"}]}, "pos": [1200, 0]},
+    {"id": "show", "type": "out.show@1", "title": "Bảng ứng viên", "params": {"name": "Bảng ứng viên"}, "pos": [1500, 0]}
+  ],
+  "edges": ["files.f>read.f", "read.t>facts.t", "facts.d>list.r", "files.f>list.f", "list.b>excel.b_1", "excel.f>show.v"]
+}

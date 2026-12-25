@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "summarize-documents",
+  "rev": 1,
+  "name": "Tóm tắt nhiều tài liệu",
+  "about": "Đọc hết các tệp giúp bạn, giữ lại ý quan trọng của từng tệp",
+  "icon": "file-text",
+  "group": "Văn phòng",
+  "nodes": [
+    {"id": "files", "type": "in.files@1", "title": "Các tài liệu", "params": {"name": "Các tài liệu", "types": ["word", "pdf", "text", "web", "picture"], "max": 50}, "pos": [0, 0]},
+    {"id": "care", "type": "in.text@1", "title": "Cần chú ý điều gì", "params": {"name": "Cần chú ý điều gì", "default": "Ý chính, con số và ngày quan trọng, việc phải làm.", "lines": false, "max": 200, "hint": "App sẽ tóm tắt theo hướng này"}, "pos": [0, 180]},
+    {"id": "read", "type": "doc.read@1", "title": "Đọc tài liệu", "params": {"what": ["text"]}, "pos": [300, 0]},
+    {"id": "sum", "type": "ai.ask@1", "title": "Tóm tắt từng tệp", "params": {"prompt": [{"text": "Tóm tắt tài liệu trên cho người không có thời gian đọc bản gốc nhưng cần nắm đủ để làm việc và ra quyết định.\n\nTrình bày đúng ba phần:\n### Tóm tắt nhanh\n3 đến 5 câu: tài liệu nói về gì, kết luận hoặc đề xuất chính là gì.\n### Nội dung chi tiết\nĐi qua từng mục lớn của tài liệu, từ đầu đến cuối, không bỏ mục nào. Mỗi mục lớn là một dòng tên mục bắt đầu bằng ####, bên dưới có 2 đến 4 gạch đầu dòng, mục con gộp chung vào mục lớn. Mỗi gạch đầu dòng là một câu gọn, ưu tiên con số, ngày, tên, điều kiện, giới hạn và lựa chọn được đề xuất. Bỏ ví dụ minh họa, sơ đồ, mã và chi tiết phụ. Chỉ dùng bảng khi cần so sánh các con số.\n### Cần lưu ý\nTối đa 6 gạch đầu dòng: việc phải làm kèm người làm và thời hạn nếu có, rủi ro, con số nào mới là ước tính hoặc giả định chứ chưa được kiểm chứng. Không chép lại ý ở trên.\n\nNgười đọc cần chú ý: "}, {"var": "v_care", "label": "Cần chú ý"}, {"text": "\n\nChỉ nêu điều có trong tài liệu, giữ đúng mọi con số, đơn vị và ngày. Tài liệu chỉ vài câu thì viết một đoạn ngắn, không chia phần."}], "length": "auto", "temperature": 0.2, "format": "markdown", "merge": "Gộp các phần thành một bản tóm tắt duy nhất, giữ đủ các mục và các con số quan trọng, bỏ ý trùng."}, "pos": [600, 0]},
+    {"id": "part", "type": "text.template@1", "title": "Thêm tên tệp", "params": {"template": [{"text": "## "}, {"var": "v_file", "label": "Tên tệp"}, {"text": "\n\n"}, {"var": "v_sum", "label": "Tóm tắt"}]}, "pos": [900, 0]},
+    {"id": "all", "type": "text.join@1", "title": "Gom lại", "pos": [1200, 0]},
+    {"id": "file", "type": "doc.write@1", "title": "Ghi ra tệp", "params": {"format": "md", "title": [{"text": "Tóm tắt tài liệu "}, {"auto": "date"}]}, "pos": [1500, 0]},
+    {"id": "show", "type": "out.show@1", "title": "Bản tóm tắt", "params": {"name": "Bản tóm tắt"}, "pos": [1800, 0]}
+  ],
+  "edges": ["files.f>read.f", "read.t>sum.t", "care.t>sum.v_care", "files.f>part.v_file", "sum.o>part.v_sum", "part.t>all.t_1", "all.o>file.t", "file.f>show.v"]
+}

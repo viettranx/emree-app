@@ -1,0 +1,7 @@
+# The engines that go into the packages: system, folder, address, SHA-256. Vulkan runs on cards of every maker and is small; the app prefers CUDA when it is there too.
+mac      engine  https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-macos-arm64.tar.gz                                          615d610946ca893197d29d6fe4fced29db4a65aafc06c6883617902cdf8b066c
+mac      speech  https://github.com/handy-computer/transcribe.cpp/releases/download/v0.6.0/transcribe-native-0.6.0-macos-arm64-metal.tar.gz                   fd0449374270bf29e38669dbb503d9ab646b0ee6f04a6fff208f2e76c41bde2a
+windows  engine  https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-vulkan-x64.zip                                           77549767d85ad0fa04d8c5823394baad7b24ee032e2f444b065c65d51e125a07
+windows  speech  https://github.com/handy-computer/transcribe.cpp/releases/download/v0.6.0/transcribe-native-0.6.0-windows-x86_64-cpu-vulkan.tar.gz           d30604227513b5b6545544940806379b5d4e2349efd47265d4db6611cdab453f
+linux    engine  https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-ubuntu-vulkan-x64.tar.gz                                     cf3808175fe69d93f2b5283a9585638603cb61a7b4e6bb7e03fc2f8994ebddd5
+linux    speech  https://github.com/handy-computer/transcribe.cpp/releases/download/v0.6.0/transcribe-native-0.6.0-linux-x86_64-cpu-vulkan.tar.gz             6c5825c73f98f7413c66450fabb31e9c3213434f9491356aa78e09ea8964da6d

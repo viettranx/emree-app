@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "work-report",
+  "rev": 3,
+  "name": "Báo cáo công việc",
+  "about": "Đưa bảng công việc vào, biết việc nào xong, việc nào trễ, ai đang giữ",
+  "icon": "list-checks",
+  "group": "Bảng tính",
+  "nodes": [
+    {"id": "file", "type": "in.file@1", "title": "Bảng công việc", "params": {"name": "Bảng công việc", "types": ["excel", "csv"], "hint": "App đọc trang tính đầu tiên"}, "pos": [0, 0]},
+    {"id": "file2", "type": "in.file@1", "title": "Bảng mốc quan trọng", "params": {"name": "Bảng mốc quan trọng", "types": ["excel", "csv"], "hint": "Không có thì để trống", "required": false}, "pos": [0, 180]},
+    {"id": "read", "type": "table.read@1", "title": "Đọc bảng", "pos": [300, 0]},
+    {"id": "read2", "type": "table.read@1", "title": "Đọc bảng thứ hai", "pos": [300, 180]},
+    {"id": "who", "type": "in.text@1", "title": "Tên công ty", "params": {"name": "Tên công ty", "required": false, "lines": false, "max": 200}, "pos": [0, 360]},
+    {"id": "sum", "type": "report.data@1", "title": "Tính số liệu", "params": {"template": "cong-viec"}, "pos": [600, 0]},
+    {"id": "facts", "type": "ai.extract@1", "title": "Viết nhận xét", "params": {"extra": [{"text": "Đây là số liệu máy đã tính đúng. Viết ngắn, chỉ nói điều thấy được trong số liệu, chép đúng từng con số. Không tự tính thêm, không đoán lý do. Mục nào không có gì đáng nói thì để trống."}], "fields": [{"id": "remark", "title": "Tóm tắt", "kind": "text", "free": true, "about": "Hai đến ba câu về tình hình chung. Chỉ dùng con số có trong bảng, không tự tính"}, {"id": "highlights", "title": "Kết quả chính", "kind": "group", "about": "Việc đã xong và tiến độ của từng dự án. Mỗi mục là một kết quả, nhiều nhất năm mục", "fields": [{"id": "text", "title": "Nội dung", "kind": "text", "free": true}]}, {"id": "risks", "title": "Vướng mắc", "kind": "group", "about": "Chỉ lấy từ phần «Việc trễ hạn»: việc nào trễ lâu nhất, ai đang giữ nhiều việc trễ nhất. Mỗi mục là một vướng mắc, nhiều nhất năm mục. Không có việc trễ thì để trống", "fields": [{"id": "text", "title": "Nội dung", "kind": "text", "free": true}]}, {"id": "next", "title": "Đề xuất kỳ tới", "kind": "group", "about": "Việc trễ cần làm xong trước và việc sắp đến hạn, kèm người làm và hạn. Mỗi mục là một việc, nhiều nhất năm mục", "fields": [{"id": "text", "title": "Nội dung", "kind": "text", "free": true}]}]}, "run": {"retry": 1, "on_error": "value", "value": {"d": ""}}, "pos": [900, 180]},
+    {"id": "page", "type": "report.write@1", "title": "Viết trang báo cáo", "pos": [1200, 0]},
+    {"id": "show", "type": "out.show@1", "title": "Báo cáo", "params": {"name": "Báo cáo"}, "pos": [1500, 0]}
+  ],
+  "edges": ["file.f>read.f", "read.b>sum.b", "file2.f>read2.f", "read2.b>sum.b2", "who.t>sum.organisation", "sum.t>facts.t", "sum.d>page.d", "facts.d>page.w", "page.f>show.v"]
+}

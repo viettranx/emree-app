@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "translate-documents",
+  "rev": 1,
+  "name": "Dịch nhiều tài liệu",
+  "about": "Dịch cả loạt tệp trong một lần, mỗi tệp ra một bản dịch",
+  "icon": "languages",
+  "group": "Văn phòng",
+  "nodes": [
+    {"id": "files", "type": "in.files@1", "title": "Các tài liệu", "params": {"name": "Các tài liệu", "types": ["word", "text"]}, "pos": [0, 0]},
+    {"id": "to", "type": "in.choice@1", "title": "Dịch sang", "params": {"name": "Dịch sang", "options": ["Tiếng Việt", "Tiếng Anh", "Tiếng Trung", "Tiếng Nhật", "Tiếng Hàn"]}, "pos": [0, 180]},
+    {"id": "work", "type": "doc.translate@1", "title": "Dịch", "pos": [300, 0]},
+    {"id": "show", "type": "out.show@1", "title": "Các bản dịch", "params": {"name": "Các bản dịch"}, "pos": [600, 0]}
+  ],
+  "edges": ["files.f>work.t", "to.t>work.target", "work.o>show.v"]
+}

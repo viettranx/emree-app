@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/viettranx/emree-app/security/advisories/new
+    about: Please report it privately, never in an issue.
+  - name: Common problems and what to send
+    url: https://github.com/viettranx/emree-app/blob/main/docs/reporting-problems.md
+    about: Slow answers, stopped downloads, warnings of Windows, and where the log is.

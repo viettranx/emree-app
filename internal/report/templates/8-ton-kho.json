@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "ton-kho",
+  "name": "Tồn kho",
+  "about": "Mặt hàng nào sắp hết, mặt hàng nào tồn lâu, tổng giá trị hàng tồn.",
+  "icon": "warehouse",
+  "needs": ["Tên hàng", "Số lượng tồn"],
+  "wants": ["Giá vốn", "Tồn tối thiểu", "Kho"],
+  "title": "Báo cáo tồn kho",
+  "tables": [
+    {"id": "stock", "name": "Bảng tồn kho", "about": "Mỗi dòng là một mặt hàng", "main": ["on_hand"], "needs": [["product", "sku"], ["on_hand"]], "snapshot": true, "roles": ["on_hand", "product", "sku", "category", "branch", "unit_cost", "stock_value", "min_stock", "day", "supplier"]},
+    {"id": "sales", "name": "Bảng bán hàng", "about": "Dùng để tính hàng còn đủ bán trong bao nhiêu ngày", "main": ["quantity"], "snapshot": true, "roles": ["quantity", "day", "product", "status", "amount"]}
+  ],
+  "fields": [
+    {"id": "remark", "title": "Nhận xét", "kind": "text", "free": true, "about": "Hai đến ba câu về hàng tồn. Chỉ dùng con số có trong bảng, chép đúng từng số, không tự tính"},
+    {"id": "risks", "title": "Điều cần lưu ý", "kind": "text", "free": true, "about": "Mỗi dòng một ý, nhiều nhất bốn ý. Không đoán lý do"}
+  ],
+  "blocks": [
+    {"kind": "figures", "figures": [{"metric": "stock.value"}, {"metric": "stock.items"}, {"metric": "stock.low"}, {"metric": "stock.out"}, {"metric": "stock.on_hand"}, {"metric": "stock.days"}]},
+    {"kind": "text", "title": "Nhận xét", "field": "remark"},
+    {"kind": "share", "title": "Tiền đang nằm ở mặt hàng nào", "form": "tree", "metric": "stock.value", "by": ["product", "sku"], "split": "category", "top": 15},
+    {"kind": "chart", "title": "Giá trị tồn theo {by}", "metric": "stock.value", "by": ["category", "branch", "supplier"], "top": 8, "half": true},
+    {"kind": "chart", "title": "Giá trị tồn theo {branch}", "metric": "stock.value", "by": "branch", "top": 8, "half": true},
+    {"kind": "chart", "title": "Số lượng tồn theo {by}", "form": "bar", "metric": "stock.on_hand", "by": ["category", "product", "sku"], "top": 10},
+    {"kind": "table", "title": "Mặt hàng sắp hết", "where": "low", "sort": "on_hand", "limit": 15, "columns": [{"role": "product"}, {"role": "sku"}, {"role": "branch"}, {"role": "on_hand"}, {"role": "min_stock"}, {"role": "supplier"}]},
+    {"kind": "table", "title": "Mặt hàng đã hết", "where": "out", "sort": "product", "limit": 15, "columns": [{"role": "product"}, {"role": "sku"}, {"role": "branch"}, {"role": "on_hand"}, {"role": "min_stock"}, {"role": "supplier"}]},
+    {"kind": "table", "title": "Mặt hàng có giá trị tồn cao nhất", "by": ["product", "sku"], "top": 15, "classes": true, "columns": [{"metric": "stock.value"}, {"metric": "stock.on_hand", "label": "Số lượng tồn"}]},
+    {"kind": "points", "title": "Điều cần lưu ý", "field": "risks", "tone": "warn"}
+  ]
+}

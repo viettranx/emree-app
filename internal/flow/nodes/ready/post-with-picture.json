@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "post-with-picture",
+  "rev": 1,
+  "name": "Bài đăng kèm ảnh",
+  "about": "Ghi ý tưởng và tả tấm ảnh, nhận bài Facebook cùng một ảnh minh hoạ",
+  "icon": "image-plus",
+  "group": "Nội dung và marketing",
+  "nodes": [
+    {"id": "idea", "type": "in.text@1", "title": "Bạn muốn nói điều gì", "params": {"name": "Bạn muốn nói điều gì", "hint": "Sản phẩm, giá, khuyến mãi. App chỉ dùng đúng những gì bạn ghi ở đây"}, "pos": [0, 0]},
+    {"id": "scene", "type": "in.text@1", "title": "Tấm ảnh cần có gì", "params": {"name": "Tấm ảnh cần có gì", "max": 900, "hint": "Ví dụ: ly cà phê sữa đá trên bàn gỗ, nắng sáng bên cửa sổ"}, "pos": [0, 220]},
+    {"id": "shape", "type": "in.choice@1", "title": "Khung ảnh", "params": {"name": "Khung ảnh", "options": ["Vuông", "Dọc", "Ngang"]}, "pos": [0, 440]},
+    {"id": "write", "type": "ai.ask@1", "title": "Viết bài đăng", "params": {"prompt": [{"text": "Viết một bài đăng Facebook: câu đầu gây chú ý, thân bài 3 đến 6 câu ngắn, câu cuối mời người đọc nhắn tin hoặc ghé xem. Chỉ dùng điều có trong chữ trên. Không tự thêm giá, khuyến mãi, quà, ngày, cam kết hay số điện thoại, không kể thêm về hương vị, cách làm hay chuyện của cửa hàng. Ít ý thì viết ngắn. Thiếu thông tin thì bỏ qua, không để chỗ trống."}], "role": "seller", "length": "short", "temperature": 0.6, "format": "plain"}, "pos": [320, 0]},
+    {"id": "paint", "type": "image.new@1", "title": "Vẽ ảnh", "params": {"words": [{"var": "v_scene", "label": "Tấm ảnh cần có gì"}]}, "pos": [320, 260]},
+    {"id": "post", "type": "out.show@1", "title": "Bài đăng", "params": {"name": "Bài đăng"}, "pos": [640, 0]},
+    {"id": "picture", "type": "out.show@1", "title": "Ảnh", "params": {"name": "Ảnh"}, "pos": [640, 260]}
+  ],
+  "edges": ["idea.t>write.t", "scene.t>paint.v_scene", "shape.t>paint.shape", "write.o>post.v", "paint.i>picture.v"]
+}

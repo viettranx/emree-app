@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "bang-bat-ky",
+  "name": "Bảng bất kỳ",
+  "about": "Dùng được với mọi bảng, app tự chọn biểu đồ phù hợp.",
+  "icon": "table-2",
+  "needs": ["Một bảng có dòng tiêu đề"],
+  "wants": ["Một cột ngày", "Một cột số"],
+  "title": "Báo cáo số liệu",
+  "tables": [
+    {"id": "any", "name": "Bảng", "about": "Bảng bất kỳ, dòng đầu là tên cột", "roles": ["amount", "day", "category", "staff", "branch", "channel", "customer", "product", "quantity", "status"]}
+  ],
+  "period": {"role": "day", "preset": "latest_month", "compare": "before"},
+  "fields": [
+    {"id": "remark", "title": "Nhận xét", "kind": "text", "free": true, "about": "Hai đến ba câu về bảng số liệu. Chỉ dùng con số có trong bảng, chép đúng từng số, không tự tính"},
+    {"id": "risks", "title": "Điều cần lưu ý", "kind": "text", "free": true, "about": "Mỗi dòng một ý, nhiều nhất bốn ý. Không đoán lý do"}
+  ],
+  "blocks": [
+    {"kind": "text", "title": "Nhận xét", "field": "remark"}
+  ],
+  "auto": true
+}
