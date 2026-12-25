@@ -2,11 +2,18 @@ name: Tools
 description: Go, the window libraries on Linux and, for the page, Node with pnpm. All with their caches.
 inputs:
   page: { description: Whether the page is built too, default: 'true' }
+  builds:
+    description: The script this job builds with. Each gets its own cache of compiled Go code, because a cache is never changed once it is saved, and the one of the tests holds nothing a build can use.
+    default: ''
 runs:
   using: composite
   steps:
     - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-      with: { go-version-file: go.mod }
+      with:
+        go-version-file: go.mod
+        cache-dependency-path: |
+          go.sum
+          ${{ inputs.builds }}
     - if: runner.os == 'Linux'
       shell: bash
       run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev
