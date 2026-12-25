@@ -66,7 +66,7 @@ const NamedPick = ({ label, list, value, locked, onChange }: { label: string; li
 
 const Row = ({ options, value, locked, onChange }: { options: { value: string; label: string }[]; value: string; locked: boolean; onChange: (value: string) => void }) => (
   <div className="flex gap-1 rounded-xl border border-border bg-surface-primary/60 p-1">
-    {options.map((one) => <button key={one.value} type="button" aria-pressed={one.value === value} disabled={locked} onClick={() => one.value !== value && onChange(one.value)} className={cn('h-8 min-w-0 flex-1 cursor-pointer rounded-lg px-1.5 text-[13px] font-medium text-text-secondary transition-colors hover:text-text-primary disabled:opacity-45 aria-pressed:bg-accent aria-pressed:text-on-accent', FOCUS)}>{one.label}</button>)}
+    {options.map((one) => <button key={one.value} type="button" aria-pressed={one.value === value} disabled={locked} onClick={() => one.value !== value && onChange(one.value)} className={cn('h-8 min-w-0 flex-1 cursor-pointer rounded-lg px-1.5 text-[13px] font-medium text-text-secondary transition-colors hover:text-text-primary disabled:opacity-45 aria-pressed:bg-accent-fill aria-pressed:text-on-accent', FOCUS)}>{one.label}</button>)}
   </div>
 );
 

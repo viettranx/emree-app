@@ -33,7 +33,10 @@
   /* info kept distinct from accent so "tool running" reads different from brand;
      danger aliases error so previously-invisible error styling now resolves. */
   --color-info: oklch(0.62 0.085 245);
-  --color-on-accent: oklch(0.168171 0.004477 264.447);
+  /* What carries white text: deep enough for it to be read (4.5 to 1) */
+  --color-accent-fill: oklch(0.585621 0.179512 40.052);       /* #cf4a0a */
+  --color-accent-fill-hover: oklch(0.536549 0.164237 40.078); /* #b84108 */
+  --color-on-accent: oklch(1 0 0);
   --color-on-warning: oklch(0.168171 0.004477 264.447);
   --color-on-error: oklch(0.168171 0.004477 264.447);
   --color-accent-text: oklch(0.653181 0.172627 45.329);        /* #e2661f */
@@ -134,6 +137,8 @@
   --color-idle: oklch(0.586965 0.012882 252.160);             /* #777d84 */
 
   --color-info: oklch(0.48 0.095 245);
+  --color-accent-fill: var(--color-accent);
+  --color-accent-fill-hover: var(--color-accent-hover);
   --color-on-accent: oklch(0.982888 0.010953 63.364);         /* #fff8f2 */
   --color-on-warning: oklch(0.212561 0.006667 258.366);       /* #17191c */
   --color-on-error: oklch(0.985 0.005 264.5);
@@ -177,7 +182,10 @@
   --color-idle: oklch(0.634381 0.013895 255.542);
 
   --color-info: oklch(0.62 0.085 245);
-  --color-on-accent: oklch(0.168171 0.004477 264.447);
+  /* What carries white text: deep enough for it to be read (4.5 to 1) */
+  --color-accent-fill: oklch(0.585621 0.179512 40.052);       /* #cf4a0a */
+  --color-accent-fill-hover: oklch(0.536549 0.164237 40.078); /* #b84108 */
+  --color-on-accent: oklch(1 0 0);
   --color-on-warning: oklch(0.168171 0.004477 264.447);
   --color-on-error: oklch(0.168171 0.004477 264.447);
   --color-accent-text: oklch(0.653181 0.172627 45.329);
@@ -289,7 +297,7 @@ input[type="search"]::-webkit-search-results-decoration {
 
 /* Selection */
 ::selection {
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   color: var(--color-on-accent);
 }
 

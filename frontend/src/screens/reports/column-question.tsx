@@ -42,7 +42,7 @@ type CardProps = { choice: Choice; checked: boolean; /** Tab stops here. */ stop
 const ChoiceCard = ({ choice: { column, hint, samples }, checked, stop, disabled, onSelect }: CardProps) => (
   <button type="button" role="radio" aria-checked={checked} tabIndex={stop ? 0 : -1} disabled={disabled} onClick={onSelect} className={cn('group flex min-w-0 cursor-pointer flex-col gap-3 rounded-xl border border-border bg-surface-primary p-4 text-left transition-colors hover:border-text-muted aria-checked:border-accent aria-checked:bg-accent/10', FOCUS)}>
     <span className="flex w-full items-start gap-2.5">
-      <span className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-text-muted text-transparent group-aria-checked:border-accent group-aria-checked:bg-accent group-aria-checked:text-on-accent"><span className="size-2 rounded-full bg-current" /></span>
+      <span className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-text-muted text-transparent group-aria-checked:border-accent-fill group-aria-checked:bg-accent-fill group-aria-checked:text-on-accent"><span className="size-2 rounded-full bg-current" /></span>
       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><b className="block text-[14.5px] font-semibold">{column}</b>{hint && <span className="block text-[13px] text-text-secondary">{hint}</span>}</span>
     </span>
     <span className="mt-auto flex w-full flex-col gap-1 rounded-lg bg-surface-tertiary/60 px-3 py-2 text-[13px] tabular-nums">

@@ -40,7 +40,7 @@ export function AskBox({ field, value, onChange, running, onAsk, onStop, autoFoc
           className="field-sizing-content max-h-36 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[15px] leading-6 outline-none placeholder:text-text-muted"
         />
         {running ? <StopButton onStop={onStop} /> : (
-          <button type="button" onClick={ask} disabled={!ready} aria-label={t('knowledge.ask')} data-tip={t('knowledge.ask')} className={cn('grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg bg-accent text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30', FOCUS)}>
+          <button type="button" onClick={ask} disabled={!ready} aria-label={t('knowledge.ask')} data-tip={t('knowledge.ask')} className={cn('grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg bg-accent-fill text-on-accent transition-colors hover:bg-accent-fill-hover disabled:cursor-not-allowed disabled:opacity-30', FOCUS)}>
             <ArrowUp className="size-4" aria-hidden />
           </button>
         )}

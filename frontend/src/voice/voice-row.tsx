@@ -32,7 +32,7 @@ export function VoiceRow({ voice: { state, loading, meter, end } }: { voice: Ret
             onClick={() => end('send')}
             aria-label={t('voice.send')}
             data-tip={t('voice.send')}
-            className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl bg-accent text-on-accent transition-colors hover:bg-accent-hover ${FOCUS}`}
+            className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl bg-accent-fill text-on-accent transition-colors hover:bg-accent-fill-hover ${FOCUS}`}
           >
             <Send className="size-3.5" aria-hidden />
           </button>

@@ -40,7 +40,7 @@ export function StarterRow({ model, best, chosen, onChoose }: Props) {
       ) : (
         <>
           <FitIcon model={model} />
-          <span className={cn('grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px]', chosen ? 'border-accent bg-accent text-on-accent' : 'border-text-muted')} aria-hidden>
+          <span className={cn('grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px]', chosen ? 'border-accent-fill bg-accent-fill text-on-accent' : 'border-text-muted')} aria-hidden>
             {chosen && <span className="size-2 rounded-full bg-current" />}
           </span>
         </>

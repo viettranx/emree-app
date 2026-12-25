@@ -59,7 +59,7 @@ export function NodePanel({ id, onRun }: { id: string; onRun: (until: string) =>
         <IconButton size="sm" icon={X} label={t('flow.close_panel')} onClick={() => store.select([])} />
       </div>
       <div role="tablist" aria-label={card.title} className="mx-3.5 mb-1.5 mt-3.5 grid shrink-0 grid-cols-3 gap-1 rounded-xl border border-border bg-surface-primary/60 p-1">
-        {TABS.map(({ value, label }) => <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={cn('h-8 cursor-pointer rounded-lg text-[13px] font-medium text-text-secondary hover:text-text-primary aria-selected:bg-accent aria-selected:text-on-accent', FOCUS)}>{t(label)}</button>)}
+        {TABS.map(({ value, label }) => <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={cn('h-8 cursor-pointer rounded-lg text-[13px] font-medium text-text-secondary hover:text-text-primary aria-selected:bg-accent-fill aria-selected:text-on-accent', FOCUS)}>{t(label)}</button>)}
       </div>
       <div role="tabpanel" className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3.5 pb-3.5 pt-2">
         {node.disabled && <p className="rounded-xl border border-border bg-surface-tertiary px-3 py-2 text-[13px] text-text-secondary">{t(node.disabled === 'off' ? 'flow.off_text' : 'flow.bypass_text')}</p>}

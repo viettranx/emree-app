@@ -21,7 +21,7 @@ export function TemplateChoice({ templates, blank = false, value, onChange, firs
         value: id,
         content: (
           <>
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-tertiary text-text-secondary transition-colors group-aria-checked:bg-accent group-aria-checked:text-on-accent">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-tertiary text-text-secondary transition-colors group-aria-checked:bg-accent-fill group-aria-checked:text-on-accent">
               <TemplateIcon id={id} className="size-4" />
             </span>
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">

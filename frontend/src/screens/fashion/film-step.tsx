@@ -155,7 +155,7 @@ function Choice({ look, on, onChange }: { look: Look; on: boolean; onChange: (on
     <button type="button" role="checkbox" aria-checked={on} aria-label={look.name} onClick={() => onChange(!on)} className={cn('min-w-0 cursor-pointer rounded-xl text-left', FOCUS)}>
       <Frame className={on ? 'border-accent ring-1 ring-accent' : ''}>
         <Picture kind="picture" id={look.id} version={look.picture} alt="" />
-        <span className={cn('absolute right-2 top-2 grid size-6 place-items-center rounded-full', on ? 'bg-accent text-on-accent' : 'border-[1.5px] border-text-muted bg-surface-primary/80 text-transparent')}>
+        <span className={cn('absolute right-2 top-2 grid size-6 place-items-center rounded-full', on ? 'bg-accent-fill text-on-accent' : 'border-[1.5px] border-text-muted bg-surface-primary/80 text-transparent')}>
           <Check className="size-3.5" aria-hidden />
         </span>
       </Frame>

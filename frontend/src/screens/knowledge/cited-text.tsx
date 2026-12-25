@@ -38,7 +38,7 @@ function Citation({ n, hit, onShow }: { n: number; hit: Hit; onShow: (hit: Hit) 
       onClick={() => onShow(hit)}
       data-tip={whereOf(hit)}
       aria-label={t('knowledge.source', { n: String(n), name: whereOf(hit) })}
-      className={`inline-grid h-5 min-w-5 cursor-pointer place-items-center rounded-md bg-surface-tertiary px-1 align-[1px] text-[12px] font-semibold leading-none tabular-nums text-text-secondary transition-colors hover:bg-accent hover:text-on-accent ${FOCUS}`}
+      className={`inline-grid h-5 min-w-5 cursor-pointer place-items-center rounded-md bg-surface-tertiary px-1 align-[1px] text-[12px] font-semibold leading-none tabular-nums text-text-secondary transition-colors hover:bg-accent-fill hover:text-on-accent ${FOCUS}`}
     >
       {n}
     </button>

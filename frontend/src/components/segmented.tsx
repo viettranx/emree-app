@@ -29,7 +29,7 @@ export function Segmented<T extends string>({ label, options, small, value, onCh
           aria-checked={option.value === value}
           tabIndex={option.value === value || (i === 0 && !options.some((one) => one.value === value)) ? 0 : -1}
           onClick={() => option.value !== value && onChange(option.value)}
-          className={cn('inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg font-medium', small ? 'h-6 px-2 text-xs' : 'h-8 px-3 text-[13px]', `text-text-secondary transition-colors duration-150 hover:text-text-primary aria-checked:bg-accent aria-checked:text-on-accent aria-checked:shadow-sm ${FOCUS}`)}
+          className={cn('inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg font-medium', small ? 'h-6 px-2 text-xs' : 'h-8 px-3 text-[13px]', `text-text-secondary transition-colors duration-150 hover:text-text-primary aria-checked:bg-accent-fill aria-checked:text-on-accent aria-checked:shadow-sm ${FOCUS}`)}
         >
           {option.icon}
           {option.label}

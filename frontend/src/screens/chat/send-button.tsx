@@ -10,7 +10,7 @@ export function SendButton({ disabled, onSend }: { disabled: boolean; onSend: ()
       disabled={disabled}
       aria-label={t('chat.send')}
       data-tip={t('chat.send')}
-      className={`grid size-9 cursor-pointer place-items-center rounded-xl bg-accent text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS}`}
+      className={`grid size-9 cursor-pointer place-items-center rounded-xl bg-accent-fill text-on-accent transition-colors hover:bg-accent-fill-hover disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS}`}
     >
       <Send className="size-3.5" aria-hidden />
     </button>

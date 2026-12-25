@@ -57,7 +57,7 @@ export function AssistantBox() {
         />
         {asking
           ? <button type="button" aria-label={t('chat.stop')} data-tip={t('chat.stop')} onClick={store.stopAsking} className={cn(round, 'text-error hover:bg-surface-tertiary')}><Square className="size-3.5" aria-hidden /></button>
-          : <button type="button" aria-label={t('chat.send')} data-tip={t('chat.send')} disabled={!text.trim() || !!proposal} onClick={send} className={cn(round, 'bg-accent text-on-accent hover:bg-accent-hover')}><Send className="size-3.5" aria-hidden /></button>}
+          : <button type="button" aria-label={t('chat.send')} data-tip={t('chat.send')} disabled={!text.trim() || !!proposal} onClick={send} className={cn(round, 'bg-accent-fill text-on-accent hover:bg-accent-fill-hover')}><Send className="size-3.5" aria-hidden /></button>}
       </div>
     </section>
   );

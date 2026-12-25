@@ -78,7 +78,7 @@ function Editor() {
           ) : (
             <>
               <div className="shrink-0 p-2.5"><div role="tablist" aria-label={t('report.edit')} className="flex gap-1 rounded-xl border border-border bg-surface-primary/60 p-1">
-                {(['list', 'set'] as const).map((one) => <button key={one} type="button" role="tab" aria-selected={tab === one} onClick={() => setTab(one)} className={cn('h-8 flex-1 cursor-pointer rounded-lg text-[13px] font-medium text-text-secondary aria-selected:bg-accent aria-selected:text-on-accent', FOCUS)}>{t(one === 'list' ? 'report.tab_parts' : 'report.tab_set')}</button>)}
+                {(['list', 'set'] as const).map((one) => <button key={one} type="button" role="tab" aria-selected={tab === one} onClick={() => setTab(one)} className={cn('h-8 flex-1 cursor-pointer rounded-lg text-[13px] font-medium text-text-secondary aria-selected:bg-accent-fill aria-selected:text-on-accent', FOCUS)}>{t(one === 'list' ? 'report.tab_parts' : 'report.tab_set')}</button>)}
               </div></div>
               {tab === 'list' ? <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">{list}</div> : controls}
             </>

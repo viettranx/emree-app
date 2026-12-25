@@ -137,7 +137,7 @@ function StepTab({ n, label, on, disabled, onClick }: { n: number; label: string
   return (
     <li>
       <button type="button" disabled={disabled} aria-current={on ? 'step' : undefined} onClick={onClick} className={cn('inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[13px] font-medium disabled:cursor-default disabled:opacity-50', on ? 'bg-accent/10 text-accent' : 'text-text-secondary hover:bg-surface-tertiary', FOCUS)}>
-        <span className={cn('grid size-5 place-items-center rounded-full text-[12px] font-semibold', on ? 'bg-accent text-on-accent' : 'bg-surface-tertiary text-text-secondary')}>{n}</span>
+        <span className={cn('grid size-5 place-items-center rounded-full text-[12px] font-semibold', on ? 'bg-accent-fill text-on-accent' : 'bg-surface-tertiary text-text-secondary')}>{n}</span>
         {label}
       </button>
     </li>
