@@ -11,7 +11,7 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.workflow == 'CI' }} # only the newest commit matters, but a release always finishes
 env:
   GOFLAGS: -mod=readonly
 
