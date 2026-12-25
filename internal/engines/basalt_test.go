@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/netip"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -43,6 +44,9 @@ func TestTheUsualEngineTakesOverWhenBasaltDoesNotStart(t *testing.T) {
 }
 
 func TestSecretsStayOffTheCommandLineOfBasalt(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Basalt only exists for Linux, and the paths are written for it")
+	}
 	t.Setenv("PYTHONPATH", "/evil")
 	t.Setenv("BASALT_X", "1")
 	args := strings.Join(basaltArguments(Launch{File: "/m", Vision: "/m", Device: "CUDA1"}, step{8192, AllLayers}, netip.MustParseAddrPort("127.0.0.1:9"), "name"), " ")

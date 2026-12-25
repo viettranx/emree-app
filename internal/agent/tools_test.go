@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -286,7 +287,7 @@ func TestLongAndManyNames(t *testing.T) {
 	long := strings.Repeat("rất dài ", 15) + ".txt"
 	content := map[string]string{long: "đây"}
 	for i := range 40 {
-		content[strings.Repeat("tên ", 20)+string(rune('A'+i))+".txt"] = ""
+		content[strings.Repeat("tên ", 20)+strconv.Itoa(10+i)+".txt"] = ""
 	}
 	d := open(t, files.Read, false, content)
 	if n := len(d.tools.About(t.Context())); n > 4000 {

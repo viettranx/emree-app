@@ -137,9 +137,14 @@ func TestDecodingApart(t *testing.T) {
 		if err := run(t.Context(), how, 10*time.Second); err != nil {
 			t.Fatal(how, err)
 		}
-		if s, err := Load(place); err != nil || s.Size() != 0 {
-			t.Error(how, s, err)
+		s, err := Load(place)
+		if err != nil {
+			t.Fatal(how, err)
 		}
+		if s.Size() != 0 {
+			t.Error(how, s.Size())
+		}
+		s.Close() // Windows deletes no file that is open
 	}
 	for how, want := range map[string]error{"bad": ErrFormat, "crash": ErrFormat, "half": ErrFormat, "endless": ErrLong, "wild": ErrLong} {
 		if err := run(t.Context(), how, 10*time.Second); !errors.Is(err, want) {
