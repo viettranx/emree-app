@@ -171,3 +171,21 @@ test('the faster engine is an offer, and takes the place of the usual form only 
   fireEvent.click(await button(/Tải về/));
   expect(ModelsService.Download).toHaveBeenCalledWith('Lớn Basalt');
 });
+
+test('Qwen4 is shown beside the suggested Gemma where it runs, at one level, and not at all where it does not', () => {
+  const gemma = model('g26', 15e9, { family: 'gemma-4-26b', ...best });
+  const heavy = model('g31', 19e9, { family: 'gemma-4-31b' });
+  const qwen = (name: string, size: number, fit: Result, more: Partial<Model> = {}) => model(name, size, { family: 'qwen4-35b', fit, ...more });
+  const good = new Result({ status: Status.Ready, reasons: [] });
+  const partly = new Result({ status: Status.Ready, reasons: [], expert_layers: 3 });
+  const slow = new Result({ status: Status.Slow, reasons: [] });
+  const names = (...more: Model[]) => {
+    const starters = startersOf([gemma, ...more, heavy]);
+    expect(starters.best?.name).toBe('g26');
+    return starters.shown.map(({ name }) => name);
+  };
+  expect(names(qwen('q4', 33e9, good), qwen('q3', 30e9, good))).toEqual(['g26', 'g31', 'q4']);
+  expect(names(qwen('q4', 33e9, partly), qwen('q3', 30e9, good))).toEqual(['g26', 'g31', 'q3']);
+  expect(names(qwen('basalt', 35e9, good, { own_engine: true }), qwen('q4', 33e9, good))).toEqual(['g26', 'g31', 'basalt']);
+  expect(names(qwen('q4', 33e9, slow), qwen('q3', 30e9, tooBig))).toEqual(['g26', 'g31']);
+});

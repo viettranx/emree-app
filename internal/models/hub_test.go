@@ -7,8 +7,10 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
+	bundled "localai/catalogue"
 	"localai/internal/catalogue"
 	"localai/internal/downloads"
 	"localai/internal/engines"
@@ -212,6 +214,28 @@ func TestStartersAreSuggestedFirst(t *testing.T) {
 	// No starter runs here, so another model is better than none.
 	if got := suggested(entry("other", "chat", 2, 6), big); got != "other" {
 		t.Fatal(got)
+	}
+}
+
+// Qwen4 is offered at the first start too, but what the app suggests there is always a Gemma.
+func TestTheSuggestionOfTheRealList(t *testing.T) {
+	list, err := catalogue.Parse(bundled.List, "999999.0.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := New(Options{List: func() *catalogue.List { return list }})
+	for _, ram := range []int64{8, 16, 24, 32, 48, 128} {
+		machines := []fit.Machine{{Unified: true, Device: fit.Room{Total: ram * gib * 3 / 4}, RAM: fit.Room{Total: ram * gib}}}
+		for _, card := range []int64{0, 6, 8, 12, 16, 20, 24, 32, 96} {
+			machines = append(machines, fit.Machine{Device: fit.Room{Total: card * gib}, RAM: fit.Room{Total: ram * gib}})
+		}
+		for _, m := range machines {
+			for _, role := range []llm.Role{llm.Chat, llm.Translate} {
+				if id := h.best(m, role); !strings.HasPrefix(id, "gemma-") {
+					t.Errorf("%s: %q on %+v", role, id, m)
+				}
+			}
+		}
 	}
 }
 

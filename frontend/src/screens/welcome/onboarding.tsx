@@ -58,7 +58,7 @@ export function Onboarding({ os }: { os: string }) {
   const step = went ?? 1;
   const mine = ready && owned ? { model: owned, progress: null } : getting;
   const usual = startersOf(data.models);
-  const fast = chats.find((model) => model.own_engine && model.offered && !model.installed && !model.broken && model.fit.status !== Status.Locked);
+  const fast = chats.find((model) => model.own_engine && !model.starter && model.offered && !model.installed && !model.broken && model.fit.status !== Status.Locked);
   const starters = fast && fastOn ? withFast(usual, fast) : usual;
   const failed = chats.find((model) => model.broken);
   const { driver: trouble } = data.machine;
