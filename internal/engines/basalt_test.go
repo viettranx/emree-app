@@ -49,7 +49,7 @@ func TestSecretsStayOffTheCommandLineOfBasalt(t *testing.T) {
 	}
 	t.Setenv("PYTHONPATH", "/evil")
 	t.Setenv("BASALT_X", "1")
-	args := strings.Join(basaltArguments(Launch{File: "/m", Vision: "/m", Device: "CUDA1"}, step{8192, AllLayers}, netip.MustParseAddrPort("127.0.0.1:9"), "name"), " ")
+	args := strings.Join(basaltArguments(Launch{File: "/m", Vision: "/m", Device: "CUDA1"}, step{8192, AllLayers, 0}, netip.MustParseAddrPort("127.0.0.1:9"), "name"), " ")
 	env := strings.Join(basaltEnvironment("/x/bin/basalt", "secret"), "\n")
 	if strings.Contains(args, "secret") || !strings.Contains(args, "--gpu 1") || !strings.Contains(args, "--mmap-experts") || !strings.Contains(args, "--host 127.0.0.1") {
 		t.Error(args)

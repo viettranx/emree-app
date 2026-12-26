@@ -20,7 +20,7 @@ func TestAPictureTravelsInsideTheRequest(t *testing.T) {
 
 func TestThePicturePartIsOpenedOnlyWhenAskedFor(t *testing.T) {
 	addr := netip.MustParseAddrPort("127.0.0.1:1")
-	args := func(l Launch, layers int) []string { return arguments(l, step{8192, layers}, addr) }
+	args := func(l Launch, layers int) []string { return arguments(l, step{8192, layers, 0}, addr) }
 	if slices.Contains(args(Launch{File: "/m"}, AllLayers), "--mmproj") {
 		t.Fatal("opened without being asked for")
 	}
@@ -53,7 +53,7 @@ func TestWorkWithSoundWaitsForAModelThatWasOpenedWithoutIt(t *testing.T) {
 
 func TestTheReaderRunsOnTheCardOrNotAtAll(t *testing.T) {
 	l := Launch{File: "/m", Vision: "/v", Window: 16 << 10, Layers: AllLayers, Reader: true}
-	if s := steps(l); len(s) != 1 || s[0] != (step{16 << 10, AllLayers}) {
+	if s := steps(l); len(s) != 1 || s[0] != (step{16 << 10, AllLayers, 0}) {
 		t.Fatal(s)
 	}
 	if a := arguments(l, steps(l)[0], netip.MustParseAddrPort("127.0.0.1:1")); !slices.Contains(a, "--special") || slices.Contains(a, "--image-min-tokens") {
@@ -63,21 +63,36 @@ func TestTheReaderRunsOnTheCardOrNotAtAll(t *testing.T) {
 
 func TestWindowsDoesNotKeepTheFileOfAModelOnTheCardInMemory(t *testing.T) {
 	addr := netip.MustParseAddrPort("127.0.0.1:1")
-	if a := arguments(Launch{File: "/m"}, step{8192, AllLayers}, addr); slices.Contains(a, "--load-mode") != (runtime.GOOS == "windows") {
+	if a := arguments(Launch{File: "/m"}, step{8192, AllLayers, 0}, addr); slices.Contains(a, "--load-mode") != (runtime.GOOS == "windows") {
 		t.Fatal(a)
 	}
-	if a := arguments(Launch{File: "/m"}, step{8192, 0}, addr); slices.Contains(a, "--load-mode") {
+	if a := arguments(Launch{File: "/m"}, step{8192, 0, 0}, addr); slices.Contains(a, "--load-mode") {
 		t.Fatal(a) // on the processor a mapped file can be given back under pressure
 	}
 }
 
 func TestTheTableIsReadFromTheDisk(t *testing.T) {
 	addr := netip.MustParseAddrPort("127.0.0.1:1")
-	a := arguments(Launch{File: "/m", Table: "/a,b/t.gguf"}, step{8192, AllLayers}, addr)
+	a := arguments(Launch{File: "/m", Table: "/a,b/t.gguf"}, step{8192, AllLayers, 0}, addr)
 	if i := slices.Index(a, "--shard"); i < 0 || a[i+1] != `"/a,b/t.gguf"` || a[i+2] != "--lazy-mode" || a[i+3] != "on" {
 		t.Fatal(a)
 	}
-	if a := arguments(Launch{File: "/m"}, step{8192, AllLayers}, addr); slices.Contains(a, "--shard") {
+	if a := arguments(Launch{File: "/m"}, step{8192, AllLayers, 0}, addr); slices.Contains(a, "--shard") {
+		t.Fatal(a)
+	}
+}
+
+func TestExpertsLeaveTheCardBeforeTheWindowGetsSmaller(t *testing.T) {
+	l := Launch{File: "/m", Window: 16 << 10, Layers: AllLayers, Experts: 11, MaxExperts: 30}
+	want := []step{{16 << 10, AllLayers, 11}, {16 << 10, AllLayers, 17}, {16 << 10, AllLayers, 30}, {8 << 10, AllLayers, 30}, {8 << 10, 0, 0}}
+	if got := steps(l); !slices.Equal(got, want) {
+		t.Fatal(got)
+	}
+	addr := netip.MustParseAddrPort("127.0.0.1:1")
+	if a := arguments(l, want[0], addr); a[slices.Index(a, "--n-cpu-moe")+1] != "11" {
+		t.Fatal(a)
+	}
+	if a := arguments(l, want[4], addr); slices.Contains(a, "--n-cpu-moe") {
 		t.Fatal(a)
 	}
 }

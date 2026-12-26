@@ -44,6 +44,9 @@ func arguments(l Launch, s step, addr netip.AddrPort) []string {
 	if device != "" {
 		a = append(a, "--device", device)
 	}
+	if s.experts > 0 && s.layers != 0 {
+		a = append(a, "--n-cpu-moe", strconv.Itoa(s.experts))
+	}
 	if runtime.GOOS == "windows" && s.layers != 0 {
 		// Windows keeps a mapped file in the main memory after it was copied to the card: 14 GB for Gemma 4 26B, against 1.4 GB without.
 		a = append(a, "--load-mode", "none")

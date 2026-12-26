@@ -12,10 +12,10 @@ import { useModels } from './models-context';
 import { progressOf } from './models-store';
 
 /** The number after the Q says how many bits are left of each value: more is closer to the original. */
-function levelOf({ quant, own_engine }: Model): 'small' | 'middle' | 'large' | 'fast' {
+function levelOf({ quant, own_engine }: Model): 'tiny' | 'small' | 'middle' | 'large' | 'fast' {
   if (own_engine) return 'fast';
   const bits = Number(/\d+/.exec(quant)?.[0] ?? 4);
-  return bits <= 5 ? 'small' : bits <= 7 ? 'middle' : 'large';
+  return bits <= 3 ? 'tiny' : bits <= 5 ? 'small' : bits <= 7 ? 'middle' : 'large';
 }
 
 type Props = { levels: Model[]; shown: string; role: Role; /** What can be done with the shown level. */ children: ReactNode };
@@ -60,7 +60,7 @@ function Level({ model, shown, role }: { model: Model; shown: boolean; role: Rol
       <div className="flex flex-wrap items-center gap-1.5">
         <Pill icon={Package}>{model.quant}</Pill>
         <Pill icon={HardDrive}>{formatBytes(model.size)}</Pill>
-        {model.fit.need > 0 && <Pill icon={MemoryStick}>{t('models.need_memory', { size: formatMemory(model.fit.need) })}</Pill>}
+        {model.fit.need > 0 && <Pill icon={MemoryStick}>{t('models.need_memory', { size: formatMemory(model.fit.need + model.fit.in_ram) })}</Pill>}
         {!shown && !progress && <span className="ml-auto flex flex-wrap items-center justify-end gap-2 empty:hidden"><ModelActions model={model} role={role} /></span>}
       </div>
       {!shown && progress && <DownloadPanel model={model} progress={progress} />}

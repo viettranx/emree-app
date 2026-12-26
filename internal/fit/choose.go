@@ -29,7 +29,7 @@ func (r Rules) AutoContext(m Machine, md Model, ask Ask) Result {
 		}
 		res := r.Check(m, md, context, ask)
 		// The reading speed must be known: without it nobody can say that the window is not slow.
-		if res.Status != Ready || res.Tight || res.ReadSeconds == 0 || res.VisionOnCPU && !best.VisionOnCPU {
+		if res.Status != Ready || res.Tight || res.ReadSeconds == 0 || res.VisionOnCPU && !best.VisionOnCPU || res.ExpertLayers > best.ExpertLayers {
 			break
 		}
 		best = res
@@ -57,10 +57,22 @@ func (r Rules) Choose(m Machine, models []Model, ask Ask) (res Result, ok bool) 
 	return r.raise(m, models, best, res, ask), true
 }
 
+// Ease orders results by how easily the machine runs the model: whole where it belongs, with a part in main memory, slowly, not at all.
+func (r Result) Ease() int {
+	switch {
+	case r.Status == Locked:
+		return 0
+	case r.Status == Slow:
+		return 1
+	case r.ExpertLayers > 0:
+		return 2
+	}
+	return 3
+}
+
 // better prefers what runs well, and among those the best model. Where everything is slow or locked, the lightest one helps most.
 func better(a Result, am Model, b Result, bm Model) bool {
-	rank := map[Status]int{Ready: 2, Slow: 1, Locked: 0}
-	if c := cmp.Compare(rank[a.Status], rank[b.Status]); c != 0 {
+	if c := cmp.Compare(a.Ease(), b.Ease()); c != 0 {
 		return c > 0
 	}
 	if a.Status == Ready {
@@ -91,7 +103,7 @@ func (r Rules) raise(m Machine, models []Model, base Model, res Result, ask Ask)
 			with.Measured = append(slices.Clone(ask.Measured), run)
 		}
 		got := r.Check(m, md, res.Context, with)
-		if got.Status == Ready && got.VisionOnCPU == res.VisionOnCPU && got.Usable-got.Need >= r.SpareFor {
+		if got.Status == Ready && got.VisionOnCPU == res.VisionOnCPU && got.ExpertLayers <= res.ExpertLayers && got.Usable-got.Need >= r.SpareFor {
 			best, res = md, got
 		}
 	}

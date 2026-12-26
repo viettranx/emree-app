@@ -43,6 +43,7 @@ const (
 	OutputSlow     = "output_slow"              // tokens_per_s, comfort
 	RunsOnCPU      = "runs_on_cpu"
 	VisionOnCPU    = "vision_on_cpu"
+	ExpertsInRAM   = "experts_in_ram" // size
 )
 
 // Reason explains a result. The page turns it into a sentence.
@@ -77,10 +78,14 @@ type Model struct {
 	File, Vision int64 // bytes; Vision is the extra file for reading pictures
 	CachePer16k  int64 // memory of the context for 16k tokens
 	Work         int64 // work area of the engine
+	VisionWork   int64 // what the work area grows by when pictures are read, wherever the picture part is
 	ReadPerToken int64 // bytes read for one token; zero means the whole file, which is wrong for models that use only some experts
 	ContextMax   int   // tokens; zero means no limit is known
 	Fixed        bool  // not a language model: it has no window, and nothing is known of its speed
 	CardOnly     bool  // never runs on the processor
+	// A model made of experts uses few of them for each token, so those of some layers can stay in main memory next to a card that is too small for all.
+	ExpertLayers int
+	ExpertSize   int64 // bytes the card is spared for each such layer
 }
 
 func (m Model) cache(context int) int64 { return m.CachePer16k * int64(context) / (16 << 10) }
@@ -140,7 +145,7 @@ func (r Rules) Calibrate(m Machine, md Model, got Measured) Rules {
 	if got.Failed {
 		return r
 	}
-	if work := got.Peak - (md.File + md.cache(got.Context) + visionPart(md, got.Vision)); got.Peak > 0 && work > 0 {
+	if work := got.Peak - (md.File + md.cache(got.Context) + visionPart(md, got.Vision) + visionWork(md, got.Vision)); got.Peak > 0 && work > 0 {
 		r.Work = work
 	}
 	if bw := m.bandwidth(got.On); bw > 0 && got.OutputTPS > 0 {
@@ -154,6 +159,13 @@ func (m Machine) bandwidth(on Place) float64 {
 		return m.RAMBandwidth
 	}
 	return m.DeviceBandwidth
+}
+
+func visionWork(md Model, with bool) int64 {
+	if with {
+		return md.VisionWork
+	}
+	return 0
 }
 
 func visionPart(md Model, with bool) int64 {

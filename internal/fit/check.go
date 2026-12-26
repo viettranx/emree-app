@@ -15,10 +15,13 @@ type Result struct {
 	Reasons []Reason `json:"reasons"`
 	On      Place    `json:"on"`
 	// VisionOnCPU means the model fits on the card only while its picture part stays in main memory, where it is slow.
-	VisionOnCPU bool  `json:"vision_on_cpu"`
-	Tight       bool  `json:"tight"`
-	Need        int64 `json:"need"`
-	Usable      int64 `json:"usable"`
+	VisionOnCPU bool `json:"vision_on_cpu"`
+	Tight       bool `json:"tight"`
+	// ExpertLayers is the number of layers whose experts stay in main memory, where they take InRAM bytes. Need is then what the card holds.
+	ExpertLayers int   `json:"expert_layers"`
+	InRAM        int64 `json:"in_ram"`
+	Need         int64 `json:"need"`
+	Usable       int64 `json:"usable"`
 	// MemoryEstimated and SpeedEstimated are set until exactly this was tried on this machine.
 	MemoryEstimated bool `json:"memory_estimated"`
 	SpeedEstimated  bool `json:"speed_estimated"`
@@ -53,11 +56,27 @@ func (r Rules) Check(m Machine, md Model, context int, ask Ask) Result {
 
 	vision := ask.Vision && md.Vision > 0
 	need, exact := r.need(md, on, context, vision, ask.Measured)
+	ramLimit, ramNow := r.usable(m, OnCPU)
+	layers, fits := r.aside(m, md, on, need, usable, ramNow)
 	// On a Mac and without a card, the picture part is in the same memory wherever it runs.
-	if vision && on == OnGPU && !m.Unified && need > usable {
+	if vision && on == OnGPU && !m.Unified && !fits {
 		vision, out.VisionOnCPU = false, true
 		need, exact = r.need(md, on, context, false, ask.Measured)
+		need += md.VisionWork
+		layers, fits = r.aside(m, md, on, need, usable, ramNow)
 	}
+	missing := need - usable
+	if !fits {
+		// It may still work when other programs are closed.
+		if n, ever := r.aside(m, md, on, need, limit, ramLimit); ever {
+			layers = n
+			missing = max(missing-int64(n)*md.ExpertSize, int64(n)*md.ExpertSize-ramNow)
+		} else {
+			layers = 0
+		}
+	}
+	out.ExpertLayers, out.InRAM = layers, int64(layers)*md.ExpertSize
+	need -= out.InRAM
 	out.Need, out.MemoryEstimated = need, !exact
 	measured := r.speed(&out, m, md, ask)
 
@@ -77,9 +96,9 @@ func (r Rules) Check(m Machine, md Model, context int, ask Ask) Result {
 		out.Lowest = r.lowest(m, md, need, out.VisionOnCPU, on == OnCPU)
 	case failed > 0:
 		out.lock(TrialFailed, map[string]float64{"context": float64(failed)})
-	case need > usable:
+	case !fits:
 		// A bigger machine is not the answer here, so none is named.
-		size["missing"] = float64(need - usable)
+		size["missing"] = float64(missing)
 		out.lock(MemoryInUse, size)
 	default:
 		r.judge(&out, m, md, ask, measured)
@@ -92,6 +111,9 @@ func (r Rules) judge(out *Result, m Machine, md Model, ask Ask, measured bool) {
 	if left := out.Usable - out.Need; left < r.Tight {
 		out.Tight = true
 		out.because(Tight, map[string]float64{"left": float64(left)})
+	}
+	if out.ExpertLayers > 0 {
+		out.because(ExpertsInRAM, map[string]float64{"size": float64(out.InRAM)})
 	}
 	if out.VisionOnCPU {
 		out.because(VisionOnCPU, nil)
@@ -125,10 +147,35 @@ func (r Rules) place(m Machine, md Model, ask Ask) Place {
 		return OnGPU
 	}
 	limit, _ := r.usable(m, OnGPU)
-	if need, _ := r.need(md, OnGPU, Levels[0], false, ask.Measured); limit > 0 && need <= limit {
+	ram, _ := r.usable(m, OnCPU)
+	need, _ := r.need(md, OnGPU, Levels[0], false, ask.Measured)
+	if _, fits := r.aside(m, md, OnGPU, need, limit, ram); limit > 0 && fits {
 		return OnGPU
 	}
 	return OnCPU
+}
+
+// MostAside is the largest number of layers whose experts main memory has room for now.
+func (r Rules) MostAside(m Machine, md Model) int {
+	if md.ExpertSize <= 0 {
+		return 0
+	}
+	_, ram := r.usable(m, OnCPU)
+	return int(min(int64(md.ExpertLayers), ram/md.ExpertSize))
+}
+
+// aside says for how many layers the experts have to stay in main memory so that the rest fits on the card, and whether that is enough.
+// It leaves a little room on the card, because the estimate is not exact.
+func (r Rules) aside(m Machine, md Model, on Place, need, card, ram int64) (layers int, fits bool) {
+	if need <= card {
+		return 0, true
+	}
+	if on != OnGPU || m.Unified || md.CardOnly || md.ExpertLayers == 0 || md.ExpertSize <= 0 {
+		return 0, false
+	}
+	n := (need + r.Tight - card + md.ExpertSize - 1) / md.ExpertSize
+	n = min(n, int64(md.ExpertLayers), ram/md.ExpertSize)
+	return int(n), need-n*md.ExpertSize <= card
 }
 
 // usable returns what models may use at most on this machine, and what they may use now. Zero means unknown.
@@ -164,7 +211,7 @@ func (r Rules) need(md Model, on Place, context int, vision bool, runs []Measure
 		work = r.Work
 	}
 	sum := func(context int, vision bool) int64 {
-		return md.File + md.cache(context) + work + visionPart(md, vision)
+		return md.File + md.cache(context) + work + visionPart(md, vision) + visionWork(md, vision)
 	}
 	bytes = sum(context, vision)
 	found := false

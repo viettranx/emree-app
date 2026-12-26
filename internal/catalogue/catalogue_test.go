@@ -144,6 +144,7 @@ func TestStrictFormat(t *testing.T) {
 		"size of another file":  func(l *List) { l.Models[0].Files[0].Size = 5 },
 		"no commercial use":     func(l *List) { l.Models[0].Licence.CommercialUse = false },
 		"default without gate":  func(l *List) { l.Models[0].Status = Default },
+		"experts, no size":      func(l *List) { l.Models[0].Memory.ExpertLayers = 4 },
 		"no serial":             serial(0),
 	} {
 		if _, err := Parse(edit(t, change), app); !errors.Is(err, ErrInvalid) {

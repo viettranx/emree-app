@@ -16,6 +16,8 @@ export function tellReason({ code, values = {} }: Reason): string {
       return t('fit.reading_slow', { seconds: formatDuration(values.seconds ?? 0) });
     case 'output_slow':
       return t('fit.output_slow', { speed: String(Math.max(1, Math.round(values.tokens_per_s ?? 0))) });
+    case 'experts_in_ram':
+      return t('fit.experts_in_ram', { size: memory('size') });
     case 'memory_unknown':
     case 'context_over_model_limit':
     case 'trial_failed':
@@ -44,7 +46,7 @@ export function tellLowest({ status, lowest }: Result): string | null {
 /** tellFit explains how a model runs on this machine, in full sentences. */
 export function tellFit(fit: Result): string {
   const { status, reasons, lowest } = fit;
-  const head = t(status === Status.Locked ? 'fit.locked' : status === Status.Slow ? 'fit.slow' : 'fit.ready');
+  const head = t(status === Status.Locked ? 'fit.locked' : status === Status.Slow ? 'fit.slow' : fit.expert_layers ? 'fit.partly' : 'fit.ready');
   const machines = lowest ? lowestMachines(lowest) : '';
   const need = tellLowest(fit);
   return [

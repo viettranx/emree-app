@@ -19,8 +19,11 @@ export const MACHINES = {
   unknown: { system: ' ', cpu: '', ram: 0, vendor: '', gpu: '', gpu_memory: 0, unified: false, disk_free: 0, unused: '' },
 };
 
+/** A model of experts on a card that is too small for all of it. */
+export const partly = (id, need, inRAM, usable) => ({ ...fitOf(id, need, usable, 'ready'), expert_layers: 11, in_ram: inRAM, reasons: [{ code: 'experts_in_ram', values: { size: inRAM } }] });
+
 function fitOf(id, need, usable, status) {
-  const base = { model: id, context: 16384, status, reasons: [], on: 'gpu', vision_on_cpu: false, tight: false, need, usable, memory_estimated: true, speed_estimated: true, output_tps: 0, read_seconds: 0 };
+  const base = { model: id, context: 16384, status, reasons: [], on: 'gpu', vision_on_cpu: false, tight: false, expert_layers: 0, in_ram: 0, need, usable, memory_estimated: true, speed_estimated: true, output_tps: 0, read_seconds: 0 };
   if (need > usable) {
     const sizes = [16, 24, 32, 48, 64, 96, 128];
     const mac = sizes.find((size) => size * GiB * 0.65 >= need) ?? 0;

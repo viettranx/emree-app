@@ -253,3 +253,58 @@ func TestAModelForTheCardIsNeverPutOnTheProcessor(t *testing.T) {
 		}
 	}
 }
+
+func TestExpertsMoveToMainMemory(t *testing.T) {
+	r := DefaultRules()
+	moe := gemma26b
+	moe.Vision, moe.ExpertLayers, moe.ExpertSize = gib(1.1), 30, gib(0.39)
+	pc := func(card, ram float64) Machine {
+		return Machine{Device: Room{Total: gib(card)}, RAM: Room{Total: gib(ram)}}
+	}
+	busy := pc(12, 32)
+	busy.Device.Free = gib(7)
+	full := pc(12, 32)
+	full.RAM.Free = gib(3)
+	for name, c := range map[string]struct {
+		m      Machine
+		vision bool
+		status Status
+		on     Place
+		layers int
+	}{
+		"all of it fits":            {pc(24, 32), true, Ready, OnGPU, 0},
+		"12 GB card":                {pc(12, 32), false, Ready, OnGPU, 11},
+		"pictures stay on the card": {pc(12, 32), true, Ready, OnGPU, 14},
+		"the card is partly in use": {busy, false, Ready, OnGPU, 24},
+		"main memory is in use":     {full, false, Locked, OnGPU, 11},
+		"too little main memory":    {pc(12, 6), false, Locked, OnCPU, 0},
+		"tiny card":                 {pc(3, 32), false, Slow, OnCPU, 0},
+		"shared memory":             {mac(16), false, Locked, OnGPU, 0},
+	} {
+		got := r.Check(c.m, moe, 16<<10, Ask{Vision: c.vision})
+		if got.Status != c.status || got.On != c.on || got.ExpertLayers != c.layers || got.InRAM != int64(c.layers)*moe.ExpertSize || got.VisionOnCPU {
+			t.Errorf("%s: %+v", name, got)
+		}
+		if got.Status == Ready && got.Need > got.Usable {
+			t.Errorf("%s: more than the card has: %+v", name, got)
+		}
+		if name == "main memory is in use" && (codes(got) != MemoryInUse || got.Reasons[0].Values["missing"] <= 0) {
+			t.Errorf("%s: %+v", name, got.Reasons)
+		}
+	}
+	// Reading pictures needs a larger work area, talking does not have to pay for it.
+	eyes := moe
+	eyes.VisionWork = 1 * GiB
+	talk, look := r.Check(pc(12, 32), eyes, 16<<10, Ask{}), r.Check(pc(12, 32), eyes, 16<<10, Ask{Vision: true})
+	if talk.ExpertLayers != 11 || look.ExpertLayers != 16 {
+		t.Error(talk.ExpertLayers, look.ExpertLayers)
+	}
+	// A model that fits whole goes first, a better one with a part in main memory comes before a slow one.
+	if got, _ := r.Choose(pc(12, 32), []Model{lion9b, moe}, Ask{}); got.Model != lion9b.ID {
+		t.Error(got.Model)
+	}
+	slow := lion27b
+	if got, _ := r.Choose(pc(12, 32), []Model{slow, moe}, Ask{}); got.Model != moe.ID {
+		t.Error(got.Model)
+	}
+}

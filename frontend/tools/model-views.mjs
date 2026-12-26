@@ -1,5 +1,5 @@
 // The states of the models page for check-screens.mjs: name, what differs on the Go side, how to get there.
-import { modelsView } from './fake-models.mjs';
+import { modelsView, partly } from './fake-models.mjs';
 
 const GiB = 1024 ** 3;
 const SEA = 'sea-lion-v5-9b-q4';
@@ -30,6 +30,11 @@ export const MODEL_VIEWS = [
   ['models-own-engine', { models: modelsView({ machine: 'rtx5090', usable: 30 * 1024 ** 3, best: ['gemma-4-26b-a4b-q4'], fast: true, changes: { 'gemma-4-26b-a4b-basalt': { installed: true, broken: true } } }) }, async (page) => {
     await page.getByRole('button', { name: 'Mô hình', exact: true }).click();
     await page.getByRole('article', { name: /Gemma 4 26B/ }).first().getByRole('button', { name: 'Nâng cao' }).click();
+  }],
+  ['models-partly-in-ram', { os: 'windows', models: modelsView({ machine: 'rtx5070', usable: 11 * GiB, best: ['gemma-4-12b-q4'], changes: { 'qwen4-35b-a3b-q4': { fit: partly('qwen4-35b-a3b-q4', 10.3 * GiB, 10.8 * GiB, 11 * GiB) } } }) }, async (page) => {
+    await down(page, 'Qwen4 35B');
+    await card(page, 'Qwen4 35B').getByRole('button', { name: 'Nâng cao' }).click();
+    await card(page, 'Qwen4 35B').getByRole('img').first().hover();
   }],
   ['models-loading', { never: ['ModelsService.GetModels'] }, (page) => page.getByRole('button', { name: 'Mô hình', exact: true }).click()],
   ['models-failed', { refuse: { 'ModelsService.GetModels': 'Có lỗi ngoài dự kiến. Bạn thử lại giúp nhé.' } }, (page) => page.getByRole('button', { name: 'Mô hình', exact: true }).click()],

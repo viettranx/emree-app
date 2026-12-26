@@ -112,10 +112,13 @@ func (m *Model) lacks(what string) bool { return slices.Contains(m.Unverified, w
 
 func (m *Model) memoryOK() bool {
 	mem := m.Memory
-	for _, v := range []float64{mem.FileGiB, mem.DeviceGiB, mem.KVGiBPer16K, mem.WorkGiB, mem.PeakGiB} {
+	for _, v := range []float64{mem.FileGiB, mem.DeviceGiB, mem.KVGiBPer16K, mem.WorkGiB, mem.VisionWorkGiB, mem.PeakGiB} {
 		if v < 0 || v > 1024 {
 			return false
 		}
+	}
+	if mem.ExpertLayers < 0 || mem.ExpertGiB < 0 || (mem.ExpertLayers > 0) != (mem.ExpertGiB > 0) || float64(mem.ExpertLayers)*mem.ExpertGiB > mem.FileGiB {
+		return false
 	}
 	if mem.FileGiB > 0 {
 		i := slices.IndexFunc(m.Files, func(f File) bool { return f.Part == "main" })

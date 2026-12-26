@@ -30,9 +30,12 @@ type Launch struct {
 	Window      int    // tokens
 	MinWindow   int    // the smallest window to fall back to; 0 means 8192
 	Layers      int    // layers on the graphics device: a number, AllLayers, or 0 for the processor only
-	Device      string // a name from --list-devices; empty lets the engine choose
-	Reader      bool   // only reads the words in pictures: it needs the graphics device, and its answers hold marks for the places
-	Basalt      bool   // Binary is Basalt instead of llama-server. File holds the part for pictures too.
+	// Experts is the number of layers whose experts stay in main memory while the rest is on the graphics device. When its memory
+	// turns out to be short, more of them go there, up to MaxExperts, before the window gets smaller.
+	Experts, MaxExperts int
+	Device              string // a name from --list-devices; empty lets the engine choose
+	Reader              bool   // only reads the words in pictures: it needs the graphics device, and its answers hold marks for the places
+	Basalt              bool   // Binary is Basalt instead of llama-server. File holds the part for pictures too.
 }
 
 func (l Launch) ok() bool {
@@ -61,6 +64,7 @@ type State struct {
 	Wanted  int    // the window that was asked for
 	Vision  bool   // reads pictures
 	CPUOnly bool   // runs on the processor only
+	Experts int    // layers whose experts are in main memory
 	Reduced bool   // a smaller window, or the processor instead of the graphics device
 	Reason  string // why it is reduced or failed: memory, exit, timeout, silent, missing, unsafe, answer, port or model
 }

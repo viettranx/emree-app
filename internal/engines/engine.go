@@ -35,25 +35,34 @@ func failed(code string) error { return fmt.Errorf("%w (%s)", llm.ErrEngine, cod
 
 // step is one way to run a model.
 type step struct {
-	window int
-	layers int
+	window  int
+	layers  int
+	experts int // layers whose experts stay in main memory
 }
 
-// steps lists the ways to run a model, best first: smaller windows, then the processor only.
+// steps lists the ways to run a model, best first: more experts in main memory, smaller windows, then the processor only.
 func steps(l Launch) []step {
 	least := l.MinWindow
 	if least <= 0 {
 		least = defaultMinWindow
 	}
-	out := []step{{l.Window, l.Layers}}
+	out := []step{{l.Window, l.Layers, l.Experts}}
 	if l.Reader { // a smaller window would cut off pages, and the processor takes too long
 		return out
 	}
+	experts := l.Experts
+	if l.Layers != 0 && l.MaxExperts > experts {
+		if some := experts + max(1, l.MaxExperts/5); some < l.MaxExperts { // moving all at once would cost more speed than needed
+			out = append(out, step{l.Window, l.Layers, some})
+		}
+		experts = l.MaxExperts
+		out = append(out, step{l.Window, l.Layers, experts})
+	}
 	for w := l.Window / 2; w >= least; w /= 2 {
-		out = append(out, step{w, l.Layers})
+		out = append(out, step{w, l.Layers, experts})
 	}
 	if l.Layers != 0 && !l.Basalt { // Basalt has no way without the card
-		out = append(out, step{out[len(out)-1].window, 0})
+		out = append(out, step{out[len(out)-1].window, 0, 0})
 	}
 	return out
 }
@@ -219,7 +228,7 @@ func (e *engine) tell(p Phase) {
 	}
 	e.m.cfg.OnState(State{
 		Model: e.launch.Model, Phase: p, Window: window, Wanted: e.launch.Window, Vision: e.launch.Vision != "",
-		CPUOnly: s.layers == 0, Reduced: e.at > 0 || window < e.launch.Window, Reason: why,
+		CPUOnly: s.layers == 0, Experts: s.experts, Reduced: window < e.launch.Window || s.layers == 0 && e.launch.Layers != 0, Reason: why,
 	})
 }
 

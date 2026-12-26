@@ -58,6 +58,7 @@ type Hub struct {
 	mu     sync.Mutex
 	loaded map[string]opened // what the engine has open, by model
 	device string            // the one models were last opened on
+	pushed map[string]int    // how many more layers than calculated had to give up their experts, by model; until the app starts again
 	broken map[string]bool   // models with an engine of their own that did not run; until the app starts again
 	last   *hardware.Profile // for questions about the size of the machine, which stays the same
 }
@@ -66,12 +67,15 @@ type Hub struct {
 type opened struct {
 	launch   engines.Launch
 	need     int64
+	inRAM    int64 // held in main memory next to the card
+	expert   int64 // size of the experts of one layer
 	perToken int64 // memory of the window
 	key      string
 	ready    bool
 	// The engine steps down when memory is short. This is the step it is at.
-	window int
-	cpu    bool
+	window  int
+	cpu     bool
+	experts int
 }
 
 // serves is false when the model has to be opened again. Once it can read pictures it stays that way: opening it again would only cost time.
@@ -81,7 +85,7 @@ func (o opened) serves(key string, look bool) bool {
 
 // New returns a hub.
 func New(o Options) *Hub {
-	return &Hub{o: o, rules: fit.DefaultRules(), loaded: map[string]opened{}, broken: map[string]bool{}}
+	return &Hub{o: o, rules: fit.DefaultRules(), loaded: map[string]opened{}, broken: map[string]bool{}, pushed: map[string]int{}}
 }
 
 // Engine keeps track of what is loaded. It is meant for engines.Config.OnState.
@@ -96,7 +100,10 @@ func (h *Hub) Engine(s engines.State) {
 	if s.Reason == "memory" && !s.Vision && o.window > 0 && (s.Phase == engines.Failed || s.Window != o.window || s.CPUOnly != o.cpu) {
 		h.noteFailure(s.Model, o.window, o.cpu)
 	}
-	o.window, o.cpu, o.ready = s.Window, s.CPUOnly, s.Phase == engines.Ready
+	o.window, o.cpu, o.experts, o.ready = s.Window, s.CPUOnly, s.Experts, s.Phase == engines.Ready
+	if more := s.Experts - o.launch.Experts; o.ready && s.Reason == "memory" && more > 0 {
+		h.pushed[s.Model] += more // the next start begins there
+	}
 	h.loaded[s.Model] = o
 	if s.Phase == engines.Failed && o.launch.Basalt {
 		h.fails(s.Model)
@@ -181,10 +188,18 @@ func (h *Hub) Resolve(ctx context.Context, role llm.Role) (engines.Launch, error
 	if res.On == fit.OnCPU {
 		l.Layers = 0
 	}
+	fm := figures(*md)
+	if res.On == fit.OnGPU && !m.Unified && fm.ExpertLayers > 0 {
+		l.MaxExperts = h.rules.MostAside(m, fm)
+		l.Experts = min(res.ExpertLayers+h.pushed[md.ID], max(l.MaxExperts, res.ExpertLayers))
+	}
 	if role == llm.Read {
 		l.Reader, l.Window = true, readWindow
 	}
-	h.loaded[md.ID] = opened{launch: l, need: res.Need, perToken: figures(*md).CachePer16k / (16 << 10), key: key}
+	h.loaded[md.ID] = opened{
+		launch: l, need: res.Need + res.InRAM - int64(l.Experts)*fm.ExpertSize, inRAM: int64(l.Experts) * fm.ExpertSize,
+		expert: fm.ExpertSize, perToken: fm.CachePer16k / (16 << 10), key: key,
+	}
 	return l, nil
 }
 
@@ -323,7 +338,7 @@ func (h *Hub) OwnEngine(id string) bool {
 }
 
 // Ordinary returns the model that does the same on the usual engine as one that brings its own, or nothing.
-// Of several compression levels it takes the first that runs well here, or else the lightest.
+// Of several compression levels it takes the one that runs best here, or else the lightest.
 func (h *Hub) Ordinary(ctx context.Context, id string) string {
 	list := h.o.List()
 	md := list.Find(id)
@@ -331,20 +346,17 @@ func (h *Hub) Ordinary(ctx context.Context, id string) string {
 		return ""
 	}
 	m := whole(h.known(ctx))
-	lightest, least := "", int64(0)
+	out, found := "", fit.Result{}
 	for _, o := range list.Models {
 		if o.Engine != "" || o.Family != md.Family || !o.Downloadable() {
 			continue
 		}
 		res := h.rules.AutoContext(m, figures(o), fit.Ask{})
-		if res.Status == fit.Ready {
-			return o.ID
-		}
-		if lightest == "" || res.Need < least {
-			lightest, least = o.ID, res.Need
+		if out == "" || res.Ease() > found.Ease() || res.Ease() == found.Ease() && res.Status != fit.Ready && res.Need < found.Need {
+			out, found = o.ID, res
 		}
 	}
-	return lightest
+	return out
 }
 
 func serves(md *catalogue.Model, role llm.Role) bool { return slices.Contains(md.Roles, string(role)) }
@@ -460,11 +472,16 @@ func (h *Hub) freeNow(p hardware.Profile) fit.Machine {
 			continue
 		}
 		used := o.need - int64(o.launch.Window-o.window)*o.perToken
-		if !o.cpu {
+		moved := int64(o.experts-o.launch.Experts) * o.expert // after the start, because the card was short
+		switch {
+		case o.cpu:
+			give(&m.RAM, used+o.inRAM)
+		case unified:
 			give(&m.Device, used)
-		}
-		if unified || o.cpu {
 			give(&m.RAM, used)
+		default:
+			give(&m.Device, used-moved)
+			give(&m.RAM, o.inRAM+moved)
 		}
 	}
 	return m
@@ -476,6 +493,7 @@ func figures(md catalogue.Model) fit.Model {
 	out := fit.Model{
 		ID: md.ID, Family: md.Family, Precision: precision(md.Quant), Rank: md.Quality.Tier,
 		CachePer16k: gib(md.Memory.KVGiBPer16K), Work: gib(md.Memory.WorkGiB), ContextMax: md.Context.Max,
+		VisionWork: gib(md.Memory.VisionWorkGiB), ExpertLayers: md.Memory.ExpertLayers, ExpertSize: gib(md.Memory.ExpertGiB),
 	}
 	for _, f := range md.Files {
 		switch f.Part {

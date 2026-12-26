@@ -140,3 +140,12 @@ test('a family that cannot run here names the machine for its lightest level', a
   await show();
   card('Lớn Q3').getByText(/20 GB/);
 });
+
+test('a model with a part in RAM says so, and gives way to a level that fits on the card', async () => {
+  const partly = new Result({ status: Status.Ready, expert_layers: 11, in_ram: 4 * GiB, need: 10 * GiB, reasons: [{ code: 'experts_in_ram', values: { size: 4 * GiB } }] });
+  expect(tellFit(partly).replace(/\u00a0/g, ' ')).toBe('Chạy trên card đồ hoạ, một phần ở RAM. Khoảng 4 GB nằm ở RAM nên chậm hơn khi nằm trọn trên card.');
+  view(model('Lớn Q4', { family: 'big', fit: partly }), model('Lớn Q3', { family: 'big' }), model('Vừa', { fit: partly }));
+  await show();
+  card('Lớn Q3').getByRole('img', { name: /Chạy tốt/ });
+  card('Vừa').getByRole('img', { name: /một phần ở RAM/ });
+});

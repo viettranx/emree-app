@@ -2177,6 +2177,9 @@
         "file_gib": 13.45,
         "kv_gib_per_16k": 0.55,
         "work_gib": 0.6,
+        "vision_work_gib": 1.2,
+        "expert_layers": 30,
+        "expert_gib": 0.39,
         "basis": "calculated"
       },
       "context": {
@@ -2357,8 +2360,12 @@
       ],
       "memory": {
         "file_gib": 19.11,
+        "device_gib": 18.6,
         "kv_gib_per_16k": 0.4,
-        "work_gib": 1.6,
+        "work_gib": 0.7,
+        "vision_work_gib": 1.0,
+        "expert_layers": 40,
+        "expert_gib": 0.4,
         "basis": "calculated"
       },
       "context": {
@@ -2427,8 +2434,12 @@
       ],
       "memory": {
         "file_gib": 16.03,
+        "device_gib": 15.6,
         "kv_gib_per_16k": 0.4,
-        "work_gib": 1.6,
+        "work_gib": 0.7,
+        "vision_work_gib": 1.0,
+        "expert_layers": 40,
+        "expert_gib": 0.29,
         "basis": "calculated"
       },
       "context": {
@@ -2497,8 +2508,12 @@
       ],
       "memory": {
         "file_gib": 27.18,
+        "device_gib": 26.4,
         "kv_gib_per_16k": 0.4,
-        "work_gib": 1.6,
+        "work_gib": 0.7,
+        "vision_work_gib": 1.0,
+        "expert_layers": 40,
+        "expert_gib": 0.54,
         "basis": "calculated"
       },
       "context": {

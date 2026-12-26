@@ -102,11 +102,16 @@ type File struct {
 // Memory holds the figures the fit rule needs, in GiB. PeakGiB replaces the others for models that are not language models.
 type Memory struct {
 	FileGiB float64 `json:"file_gib,omitempty"`
-	// DeviceGiB is set when the engine keeps a part of the file in main memory on a small card. It is what the card has to hold at least.
+	// DeviceGiB is set when the engine does not hold the whole file in the memory of the card. It is what the card has to hold at least.
 	DeviceGiB   float64 `json:"device_gib,omitempty"`
 	KVGiBPer16K float64 `json:"kv_gib_per_16k,omitempty"`
 	WorkGiB     float64 `json:"work_gib,omitempty"`
 	PeakGiB     float64 `json:"peak_gib,omitempty"`
+	// VisionWorkGiB is what the work area grows by when pictures are read, because a whole picture is read at once.
+	VisionWorkGiB float64 `json:"vision_work_gib,omitempty"`
+	// Models made of experts can keep those of some layers in main memory. ExpertGiB is what the card is spared for each of the ExpertLayers.
+	ExpertLayers int     `json:"expert_layers,omitempty"`
+	ExpertGiB    float64 `json:"expert_gib,omitempty"`
 	// Basis says where the figures come from: measured by us, published by others or calculated.
 	Basis string `json:"basis,omitempty"`
 }

@@ -12,6 +12,7 @@ export function mainLevel(levels: Model[], role: Role, isMoving: (model: Model) 
     (model) => model.used_for.includes(role),
     (model) => model.installed && !model.broken,
     (model) => model.best_for.includes(role),
+    (model) => model.fit.status === Status.Ready && !model.fit.expert_layers && model.offered && !model.broken,
     (model) => model.fit.status === Status.Ready && model.offered && !model.broken,
     (model) => model.fit.status !== Status.Locked && model.offered && !model.broken,
     (model) => model.fit.status !== Status.Locked,

@@ -305,6 +305,32 @@ func TestTheTableOfAModelStaysOnTheDisk(t *testing.T) {
 	}
 }
 
+func TestExpertsGoToMainMemoryOnASmallCard(t *testing.T) {
+	big := entry("big", "chat", 3, 14)
+	big.Memory.ExpertLayers, big.Memory.ExpertGiB = 30, 0.4
+	w := mac(t, big)
+	card := hardware.Memory{Total: 12 * gib, Free: 11 * gib}
+	w.o.Probe = func(context.Context) hardware.Profile {
+		return hardware.Profile{OS: hardware.OS{System: "linux"}, Arch: "amd64", RAM: hardware.Memory{Total: 32 * gib, Free: 24 * gib}, GPU: "g",
+			GPUs: []hardware.GPU{{ID: "g", Vendor: hardware.NVIDIA, Name: "NVIDIA GeForce RTX 5070", Driver: "620.1", Kind: hardware.Discrete, Memory: card, Engine: []string{"CUDA0"}}}}
+	}
+	w.install("big")
+	l := w.opens(llm.Chat)
+	if l.Experts != 13 || l.MaxExperts != 30 || l.Layers != engines.AllLayers || l.Window != 16<<10 {
+		t.Fatalf("%+v", l)
+	}
+	w.Engine(engines.State{Model: "big", Phase: engines.Ready, Wanted: l.Window, Window: l.Window, Experts: 19, Reason: "memory"})
+	card.Free = 2 * gib // the model itself holds the rest
+	if again := w.opens(llm.Chat); again != l {
+		t.Fatalf("it would be opened again: %+v", again)
+	}
+	w.Engine(engines.State{Model: "big", Phase: engines.Stopped, Wanted: l.Window, Window: l.Window, Experts: 19})
+	card.Free = 11 * gib
+	if l := w.opens(llm.Chat); l.Experts != 19 {
+		t.Fatalf("it would run out of memory once more: %+v", l)
+	}
+}
+
 func TestTheUsualFormFitsTheMachine(t *testing.T) {
 	fast, large, small, tiny := entry("fast", "chat", 3, 6), entry("large", "chat", 3, 17), entry("small", "chat", 3, 6), entry("tiny", "chat", 3, 3)
 	fast.Engine = "pack"
