@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "serial": 4,
-  "published": "2026-12-25",
-  "min_app_version": "0.1.0",
+  "serial": 5,
+  "published": "2026-12-26",
+  "min_app_version": "0.1.1",
   "engines": [
     {
       "id": "basalt-0.11.0-linux-x64",
@@ -2318,6 +2318,216 @@
       "status": "provisional",
       "unverified": [],
       "engine": "basalt-0.11.0-linux-x64"
+    },
+    {
+      "id": "qwen4-35b-a3b-q4",
+      "name_vi": "Qwen4 35B",
+      "family": "qwen4-35b-a3b",
+      "quant": "IQ4_XS",
+      "roles": [
+        "chat",
+        "translate",
+        "vision"
+      ],
+      "files": [
+        {
+          "name": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+          "part": "main",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "size": 20516282464,
+          "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832"
+        },
+        {
+          "name": "Qwen4-35B-A3B-table-IQ4_NL.gguf",
+          "part": "table",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "size": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+        },
+        {
+          "name": "mmproj-Qwen4-35B-A3B-F16.gguf",
+          "part": "vision",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-F16.gguf",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "size": 899283200,
+          "sha256": "3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6"
+        }
+      ],
+      "memory": {
+        "file_gib": 19.11,
+        "kv_gib_per_16k": 0.4,
+        "work_gib": 1.6,
+        "basis": "calculated"
+      },
+      "context": {
+        "default": 16384,
+        "max": 262144
+      },
+      "quality": {
+        "tier": 3,
+        "label_vi": "Chất lượng cao",
+        "gate": "not_run",
+        "gate_run": ""
+      },
+      "licence": {
+        "spdx": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "read_from": "huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/README.md, field license",
+        "notice_file": "",
+        "commercial_use": true,
+        "territory": "none",
+        "attribution": "notice",
+        "output_terms": "none",
+        "revenue_limit": "none",
+        "checked_by": "automated read of the model card",
+        "checked_on": "2026-12-26",
+        "paid_licence_ref": null
+      },
+      "min_engine": "1.2.0",
+      "status": "provisional",
+      "unverified": []
+    },
+    {
+      "id": "qwen4-35b-a3b-q3",
+      "name_vi": "Qwen4 35B",
+      "family": "qwen4-35b-a3b",
+      "quant": "IQ3_XXS",
+      "roles": [
+        "chat",
+        "translate",
+        "vision"
+      ],
+      "files": [
+        {
+          "name": "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+          "part": "main",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "size": 17214963808,
+          "sha256": "baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30"
+        },
+        {
+          "name": "Qwen4-35B-A3B-table-IQ4_NL.gguf",
+          "part": "table",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "size": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+        },
+        {
+          "name": "mmproj-Qwen4-35B-A3B-F16.gguf",
+          "part": "vision",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-F16.gguf",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "size": 899283200,
+          "sha256": "3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6"
+        }
+      ],
+      "memory": {
+        "file_gib": 16.03,
+        "kv_gib_per_16k": 0.4,
+        "work_gib": 1.6,
+        "basis": "calculated"
+      },
+      "context": {
+        "default": 16384,
+        "max": 262144
+      },
+      "quality": {
+        "tier": 3,
+        "label_vi": "Chất lượng cao",
+        "gate": "not_run",
+        "gate_run": ""
+      },
+      "licence": {
+        "spdx": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "read_from": "huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/README.md, field license",
+        "notice_file": "",
+        "commercial_use": true,
+        "territory": "none",
+        "attribution": "notice",
+        "output_terms": "none",
+        "revenue_limit": "none",
+        "checked_by": "automated read of the model card",
+        "checked_on": "2026-12-26",
+        "paid_licence_ref": null
+      },
+      "min_engine": "1.2.0",
+      "status": "provisional",
+      "unverified": []
+    },
+    {
+      "id": "qwen4-35b-a3b-q6",
+      "name_vi": "Qwen4 35B",
+      "family": "qwen4-35b-a3b",
+      "quant": "Q6_K",
+      "roles": [
+        "chat",
+        "translate",
+        "vision"
+      ],
+      "files": [
+        {
+          "name": "Qwen4-35B-A3B-UD-Q6_K-00001-of-00002.gguf",
+          "part": "main",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q6_K/Qwen4-35B-A3B-UD-Q6_K-00001-of-00002.gguf",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "size": 29186981984,
+          "sha256": "7a514ffeccea084e8e3713aac9b63f0df1d14c39b2aa806b845ae2645d4d550a"
+        },
+        {
+          "name": "Qwen4-35B-A3B-table-IQ4_NL.gguf",
+          "part": "table",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "size": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+        },
+        {
+          "name": "mmproj-Qwen4-35B-A3B-F16.gguf",
+          "part": "vision",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-F16.gguf",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "size": 899283200,
+          "sha256": "3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6"
+        }
+      ],
+      "memory": {
+        "file_gib": 27.18,
+        "kv_gib_per_16k": 0.4,
+        "work_gib": 1.6,
+        "basis": "calculated"
+      },
+      "context": {
+        "default": 16384,
+        "max": 262144
+      },
+      "quality": {
+        "tier": 3,
+        "label_vi": "Chất lượng cao",
+        "gate": "not_run",
+        "gate_run": ""
+      },
+      "licence": {
+        "spdx": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "read_from": "huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/README.md, field license",
+        "notice_file": "",
+        "commercial_use": true,
+        "territory": "none",
+        "attribution": "notice",
+        "output_terms": "none",
+        "revenue_limit": "none",
+        "checked_by": "automated read of the model card",
+        "checked_on": "2026-12-26",
+        "paid_licence_ref": null
+      },
+      "min_engine": "1.2.0",
+      "status": "provisional",
+      "unverified": []
     },
     {
       "id": "gemma-4-31b-q4",

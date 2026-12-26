@@ -125,3 +125,18 @@ test('a model whose own engine failed steps back behind the usual one and can on
   expect(card('Lớn').queryByRole('button', { name: 'Dùng cho trò chuyện' })).toBeNull();
   card('Lớn').getByRole('button', { name: /Xoá/ });
 });
+
+test('a family shows the level that runs well, not the first one that only runs slowly', async () => {
+  const family = { family: 'big' };
+  const runs = (status: Status, need: number) => ({ ...family, fit: new Result({ status, need, reasons: [] }) });
+  view(model('Lớn Q4', runs(Status.Slow, 20)), model('Lớn Q3', runs(Status.Ready, 17)), model('Lớn Q6', runs(Status.Locked, 29)));
+  await show();
+  card('Lớn Q3').getByRole('button', { name: 'Nâng cao' });
+});
+
+test('a family that cannot run here names the machine for its lightest level', async () => {
+  const locked = (need: number, gpu: number) => ({ family: 'big', fit: new Result({ status: Status.Locked, need, reasons: [], lowest: new Lowest({ gpu }) }) });
+  view(model('Lớn Q4', locked(20, 24)), model('Lớn Q3', locked(17, 20)));
+  await show();
+  card('Lớn Q3').getByText(/20 GB/);
+});

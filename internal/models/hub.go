@@ -156,6 +156,10 @@ func (h *Hub) Resolve(ctx context.Context, role llm.Role) (engines.Launch, error
 			return engines.Launch{}, err
 		}
 	}
+	table, err := h.partFile(ctx, md, "table")
+	if err != nil {
+		return engines.Launch{}, err
+	}
 	p := h.probe(ctx) // before the lock: a slow driver must not hold up the engine
 	runs, err := h.runs(ctx, p)
 	if err != nil {
@@ -173,7 +177,7 @@ func (h *Hub) Resolve(ctx context.Context, role llm.Role) (engines.Launch, error
 		return engines.Launch{}, llm.ErrNoMemory
 	}
 	// A model that is only short of free memory now is still tried: the engine steps down by itself, and the system may free some.
-	l := engines.Launch{Model: md.ID, Binary: binary, File: files[md.ID], Vision: vision, VisionOnCPU: res.VisionOnCPU, Window: res.Context, Layers: engines.AllLayers, Device: p.EngineDevice(), Basalt: md.Engine != ""}
+	l := engines.Launch{Model: md.ID, Binary: binary, File: files[md.ID], Table: table, Vision: vision, VisionOnCPU: res.VisionOnCPU, Window: res.Context, Layers: engines.AllLayers, Device: p.EngineDevice(), Basalt: md.Engine != ""}
 	if res.On == fit.OnCPU {
 		l.Layers = 0
 	}
@@ -307,19 +311,40 @@ func (h *Hub) fails(id string) {
 	}
 }
 
+// OwnEngine says whether a model runs on Basalt instead of the usual engine.
+func (h *Hub) OwnEngine(id string) bool {
+	list := h.o.List()
+	md := list.Find(id)
+	if md == nil {
+		return false
+	}
+	e := list.Engine(md.Engine)
+	return e != nil && e.Kind == "basalt"
+}
+
 // Ordinary returns the model that does the same on the usual engine as one that brings its own, or nothing.
-func (h *Hub) Ordinary(id string) string {
+// Of several compression levels it takes the first that runs well here, or else the lightest.
+func (h *Hub) Ordinary(ctx context.Context, id string) string {
 	list := h.o.List()
 	md := list.Find(id)
 	if md == nil || md.Engine == "" {
 		return ""
 	}
+	m := whole(h.known(ctx))
+	lightest, least := "", int64(0)
 	for _, o := range list.Models {
-		if o.Engine == "" && o.Family == md.Family && o.Downloadable() {
+		if o.Engine != "" || o.Family != md.Family || !o.Downloadable() {
+			continue
+		}
+		res := h.rules.AutoContext(m, figures(o), fit.Ask{})
+		if res.Status == fit.Ready {
 			return o.ID
 		}
+		if lightest == "" || res.Need < least {
+			lightest, least = o.ID, res.Need
+		}
 	}
-	return ""
+	return lightest
 }
 
 func serves(md *catalogue.Model, role llm.Role) bool { return slices.Contains(md.Roles, string(role)) }
@@ -333,16 +358,25 @@ func lacking(role llm.Role) error {
 
 // visionFile returns the part of an installed model that reads pictures and, for some models, hears.
 func (h *Hub) visionFile(ctx context.Context, md *catalogue.Model, role llm.Role) (string, error) {
+	path, err := h.partFile(ctx, md, "vision")
+	if err == nil && path == "" {
+		err = lacking(role)
+	}
+	return path, err
+}
+
+// partFile returns the installed file of a model that is the named part, or nothing.
+func (h *Hub) partFile(ctx context.Context, md *catalogue.Model, part string) (string, error) {
 	rows, err := h.o.Downloads.Installed(ctx)
 	if err != nil {
 		return "", err
 	}
 	for _, r := range rows {
-		if r.Model == md.ID && r.Present && slices.ContainsFunc(md.Files, func(f catalogue.File) bool { return f.Part == "vision" && f.Name == r.File }) {
+		if r.Model == md.ID && r.Present && slices.ContainsFunc(md.Files, func(f catalogue.File) bool { return f.Part == part && f.Name == r.File }) {
 			return r.Path, nil
 		}
 	}
-	return "", lacking(role)
+	return "", nil
 }
 
 // installed returns the main file of every model whose files are all there.
@@ -451,7 +485,7 @@ func figures(md catalogue.Model) fit.Model {
 			out.Vision += f.Size
 		}
 	}
-	out.CardOnly = serves(&md, llm.Read)
+	out.CardOnly = serves(&md, llm.Read) || md.Engine != ""
 	if md.Engine != "" {
 		out.Precision = 1 // where it runs it goes before the other levels of the same model
 	}

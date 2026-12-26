@@ -278,6 +278,47 @@ func TestTheLightestSpeechModelHearsForTheChat(t *testing.T) {
 	}
 }
 
+func TestTheTableOfAModelStaysOnTheDisk(t *testing.T) {
+	big := entry("big", "chat", 3, 6)
+	big.Files = append(big.Files, entry("rows", "chat", 1, 1).Files...)
+	big.Files[1].Part = "table"
+	if got := figures(big).File; got != big.Files[0].Size {
+		t.Fatal("the table counts as memory", got)
+	}
+	w := mac(t, big)
+	from := t.TempDir()
+	put := func(name string) {
+		if err := os.WriteFile(filepath.Join(from, name), []byte(name), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := w.o.Downloads.ImportFolder(t.Context(), from); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put("big")
+	if _, err := w.Resolve(t.Context(), llm.Chat); !errors.Is(err, llm.ErrNoModel) {
+		t.Fatal("opened without its table", err)
+	}
+	put("rows")
+	if l := w.opens(llm.Chat); filepath.Base(l.File) != "big.gguf" || filepath.Base(l.Table) != "rows.gguf" {
+		t.Fatalf("%+v", l)
+	}
+}
+
+func TestTheUsualFormFitsTheMachine(t *testing.T) {
+	fast, large, small, tiny := entry("fast", "chat", 3, 6), entry("large", "chat", 3, 17), entry("small", "chat", 3, 6), entry("tiny", "chat", 3, 3)
+	fast.Engine = "pack"
+	large.Family, small.Family, tiny.Family = "fast", "fast", "fast"
+	w := mac(t, fast, large, small, tiny)
+	if got := w.Ordinary(t.Context(), "fast"); got != "small" {
+		t.Error("not the first that runs well", got)
+	}
+	w.list.Models = []catalogue.Model{fast, large}
+	if got := w.Ordinary(t.Context(), "fast"); got != "large" {
+		t.Error("nothing to go back to", got)
+	}
+}
+
 func TestAPictureOpensTheModelWithItsPicturePart(t *testing.T) {
 	eyes := entry("eyes", "chat", 2, 5)
 	eyes.Roles = append(eyes.Roles, "vision")
@@ -403,7 +444,7 @@ func TestAModelWithItsOwnEngine(t *testing.T) {
 	heard := make(chan string, 4)
 	w.o.OnBroken = func(id string) { heard <- id }
 	w.Engine(engines.State{Model: "fast", Phase: engines.Failed, Wanted: l.Window, Window: l.Window, Vision: true})
-	if l := w.opens(llm.Chat); l.Basalt || l.Model != "usual" || w.Ordinary("fast") != "usual" || <-heard != "fast" {
+	if l := w.opens(llm.Chat); l.Basalt || l.Model != "usual" || w.Ordinary(t.Context(), "fast") != "usual" || <-heard != "fast" {
 		t.Errorf("no way back: %+v", l)
 	}
 	w.broken = map[string]bool{}

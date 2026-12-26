@@ -12,9 +12,10 @@ export function mainLevel(levels: Model[], role: Role, isMoving: (model: Model) 
     (model) => model.used_for.includes(role),
     (model) => model.installed && !model.broken,
     (model) => model.best_for.includes(role),
+    (model) => model.fit.status === Status.Ready && model.offered && !model.broken,
     (model) => model.fit.status !== Status.Locked && model.offered && !model.broken,
     (model) => model.fit.status !== Status.Locked,
-    () => true,
+    (model) => levels.every(({ fit }) => model.fit.need <= fit.need), // nothing runs here: the one that asks for the least
   );
   if (!found) throw new Error('a family has at least one level');
   return found;

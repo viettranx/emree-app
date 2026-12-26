@@ -24,6 +24,7 @@ type Launch struct {
 	Model       string // names the exact model and its compression
 	Binary      string // full path of llama-server
 	File        string // full path of the model
+	Table       string // full path of the part that is read from the disk when it is needed, instead of being held in memory; empty means none
 	Vision      string // full path of the part for pictures and sound; empty means without
 	VisionOnCPU bool   // the graphics device has no room for that part
 	Window      int    // tokens
@@ -35,7 +36,7 @@ type Launch struct {
 }
 
 func (l Launch) ok() bool {
-	return l.Model != "" && filepath.IsAbs(l.Binary) && filepath.IsAbs(l.File) && (l.Vision == "" || filepath.IsAbs(l.Vision)) && l.Window > 0 && l.Layers >= AllLayers
+	return l.Model != "" && filepath.IsAbs(l.Binary) && filepath.IsAbs(l.File) && (l.Vision == "" || filepath.IsAbs(l.Vision)) && (l.Table == "" || filepath.IsAbs(l.Table)) && l.Window > 0 && l.Layers >= AllLayers
 }
 
 func (l Launch) sameModel(o Launch) bool {

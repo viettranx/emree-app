@@ -88,6 +88,7 @@ type Model struct {
 }
 
 // File is one file of a model or pack. Part says what it is for: main, vision, text_encoder and so on.
+// A table is a part of a language model that the engine reads from the disk, so it does not count as memory.
 type File struct {
 	Name     string   `json:"name"`
 	Part     string   `json:"part"`

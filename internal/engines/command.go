@@ -48,6 +48,10 @@ func arguments(l Launch, s step, addr netip.AddrPort) []string {
 		// Windows keeps a mapped file in the main memory after it was copied to the card: 14 GB for Gemma 4 26B, against 1.4 GB without.
 		a = append(a, "--load-mode", "none")
 	}
+	if l.Table != "" {
+		// The option takes a list with commas, so a path is quoted. Without the second one, some devices would hold the whole table in memory.
+		a = append(a, "--shard", `"`+strings.ReplaceAll(l.Table, `"`, `""`)+`"`, "--lazy-mode", "on")
+	}
 	if l.Reader {
 		return append(append(a, "--mmproj", l.Vision, "--special"), tag...) // without the last one the places are left out
 	}

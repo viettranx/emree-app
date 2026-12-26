@@ -70,3 +70,14 @@ func TestWindowsDoesNotKeepTheFileOfAModelOnTheCardInMemory(t *testing.T) {
 		t.Fatal(a) // on the processor a mapped file can be given back under pressure
 	}
 }
+
+func TestTheTableIsReadFromTheDisk(t *testing.T) {
+	addr := netip.MustParseAddrPort("127.0.0.1:1")
+	a := arguments(Launch{File: "/m", Table: "/a,b/t.gguf"}, step{8192, AllLayers}, addr)
+	if i := slices.Index(a, "--shard"); i < 0 || a[i+1] != `"/a,b/t.gguf"` || a[i+2] != "--lazy-mode" || a[i+3] != "on" {
+		t.Fatal(a)
+	}
+	if a := arguments(Launch{File: "/m"}, step{8192, AllLayers}, addr); slices.Contains(a, "--shard") {
+		t.Fatal(a)
+	}
+}

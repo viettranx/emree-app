@@ -57,7 +57,7 @@ func (c *Core) openModels(ctx context.Context) error {
 		Emit: func(p downloads.Progress) {
 			c.emit("download.progress", p)
 			c.packMoved(p)
-			if p.State == downloads.Done && c.models.Ordinary(p.ID) != "" {
+			if p.State == downloads.Done && c.models.OwnEngine(p.ID) {
 				c.trying.Go(func() { c.tryOwnEngine(life) })
 			}
 		},
@@ -134,7 +134,7 @@ func (c *Core) fallBack(ctx context.Context, id string) {
 		return
 	}
 	c.log.Fail("engine.own_failed", logging.ID("model", id))
-	usual := c.models.Ordinary(id)
+	usual := c.models.Ordinary(ctx, id)
 	if usual != "" && c.models.Chosen(ctx, llm.Chat) == "" {
 		if err := c.downloads.Start(ctx, usual); err != nil && ctx.Err() == nil {
 			c.log.Fail("engine.no_fallback", logging.ID("model", usual))
@@ -237,7 +237,7 @@ func (s *ModelsService) Remove(ctx context.Context, id string) Result[bool] {
 		if s.core.engines != nil && !(s.core.engines.Unload(id) && s.core.ear.Unload(id)) {
 			return errInUse
 		}
-		if err := s.core.downloads.Remove(ctx, id); err != nil || s.core.models.Ordinary(id) == "" {
+		if err := s.core.downloads.Remove(ctx, id); err != nil || !s.core.models.OwnEngine(id) {
 			return err
 		}
 		return s.core.basalt.Remove()
