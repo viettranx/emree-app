@@ -116,6 +116,16 @@ func TestEngineHasTheLastWord(t *testing.T) {
 	}
 }
 
+func TestBorrowedMemoryIsNotTheCardsOwn(t *testing.T) {
+	// Measured on a Ryzen AI Max+ 395 with 128 GB, 64 of them set aside for graphics. The engine adds the RAM that the graphics may borrow.
+	const mib = int64(1) << 20
+	p := Profile{RAM: Memory{64 * gib, 55 * gib}, GPUs: []GPU{{ID: "a", Vendor: AMD, Name: "AMD Radeon(TM) 8060S Graphics", Kind: Discrete, Memory: Memory{Total: 65360 * mib}, Estimated: true}}}
+	p = WithEngineDevices(p, []EngineDevice{{"Vulkan0", "vulkan", "AMD Radeon(TM) 8060S Graphics", Memory{98123 * mib, 93217 * mib}}})
+	if m, unified := p.ModelMemory(); unified || m.Total != 65360*mib || m.Free != 65360*mib {
+		t.Error(m, unified)
+	}
+}
+
 func TestMacWithoutMetalIsMarkedAsEstimated(t *testing.T) {
 	p := Profile{RAM: Memory{16 * gib, 6 * gib}, GPUs: []GPU{{ID: "metal-apple-m2", Vendor: Apple, Name: "Apple M2", Kind: Unified}}}
 	finishGPUs(&p)

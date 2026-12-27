@@ -79,7 +79,7 @@ type EngineDevice struct {
 }
 
 // WithEngineDevices merges the AI engine's device list into the profile. The engine has the last word:
-// cards it does not list are never chosen, and its memory figures replace our estimates. Do not call it when the engine could not be asked.
+// cards it does not list are never chosen, and its memory figures replace our estimates, up to what the card has of its own. Do not call it when the engine could not be asked.
 func WithEngineDevices(p Profile, devices []EngineDevice) Profile {
 	p.GPUs = slices.Clone(p.GPUs)
 	for i := range p.GPUs {
@@ -107,11 +107,11 @@ func WithEngineDevices(p Profile, devices []EngineDevice) Profile {
 			g.Limit, g.Estimated = d.Memory.Total, false
 		case g.Memory.Total > 0 && !g.Estimated: // the maker's own library reads the card at this moment; the list may be older
 		default:
-			free := d.Memory.Free
-			if g.Memory.Free > 0 {
-				free = min(g.Memory.Free, d.Memory.Total)
+			total := d.Memory.Total
+			if g.Kind == Discrete && g.Memory.Total > 0 {
+				total = min(total, g.Memory.Total) // for graphics inside the processor the engine adds the RAM they may borrow
 			}
-			g.Memory, g.Estimated = Memory{d.Memory.Total, free}, false
+			g.Memory, g.Estimated = Memory{total, min(cmp.Or(g.Memory.Free, d.Memory.Free), total)}, false
 		}
 	}
 	return WithOverride(p, p.Override)
