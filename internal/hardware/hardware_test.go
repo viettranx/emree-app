@@ -135,6 +135,10 @@ func TestKindOfCard(t *testing.T) {
 		{NVIDIA, "", 0, Discrete},
 		{AMD, "AMD Radeon RX 7600", 8 * gib, Discrete},
 		{AMD, "AMD Radeon 780M Graphics", 4 * gib, Integrated},
+		{AMD, "AMD Radeon 780M Graphics", 16 * gib, Integrated},
+		{AMD, "AMD Radeon 8060S Graphics", 64 * gib, Discrete},
+		{AMD, "AMD Radeon(TM) 8050S Graphics", 32 * gib, Discrete},
+		{AMD, "AMD Radeon 8060S Graphics", gib / 2, Integrated},
 		{Intel, "Intel(R) Arc(TM) A770 Graphics", 16 * gib, Discrete},
 		{Intel, "Intel(R) UHD Graphics", gib / 8, Integrated},
 	} {

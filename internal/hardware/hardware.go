@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -268,6 +269,9 @@ func vendorOf(pci uint32) string {
 // pciID names a model of card.
 func pciID(vendor, device uint32) string { return fmt.Sprintf("%04x-%04x", vendor, device) }
 
+// ryzenAIMax matches the graphics of the Ryzen AI Max processors, such as "AMD Radeon 8060S Graphics". The S tells them from the slow "780M".
+var ryzenAIMax = regexp.MustCompile(`\b\d{4}S Graphics$`)
+
 // kindOf guesses the kind of a card from its own memory, because neither Windows nor Linux says it in a simple way.
 func kindOf(vendor, name string, own int64) Kind {
 	switch {
@@ -275,6 +279,9 @@ func kindOf(vendor, name string, own int64) Kind {
 		return Discrete
 	case own < 2<<30:
 		return Integrated
+	case vendor == AMD && ryzenAIMax.MatchString(name):
+		// It sits in the processor too, but is much faster than it, and the memory set aside for it is its own.
+		return Discrete
 	case vendor == AMD && strings.HasSuffix(name, "Graphics"):
 		// AMD processors can set aside many gigabytes for "AMD Radeon 780M Graphics"; its real cards are named "RX 7600".
 		return Integrated
