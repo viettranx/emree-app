@@ -54,6 +54,7 @@ func TestTheAssistantOnlyMakesADraft(t *testing.T) {
 	if r := s.StopAssistant(a.ID); !r.OK {
 		t.Fatalf("%+v", r.Error)
 	}
+	a = s.AssistantAnswer(id).Data // it says that it is done a moment before its last event is counted, and stopping waits for that
 	c.Close()
 	if n := len(slices.DeleteFunc(d.events, func(e string) bool { return e != assistEvent })); n != a.N {
 		t.Error(n, "events reached the page, not", a.N) // a whole draft is larger than other events may be
