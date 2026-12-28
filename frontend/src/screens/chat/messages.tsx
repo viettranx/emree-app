@@ -21,6 +21,7 @@ import { answerKey } from './chat-store';
 import { fromMessage } from './draft';
 import { SentFile } from './file-pill';
 import { plainMath } from './plain-math';
+import { SaveAnswer } from './save-answer';
 import { SentPictures } from './sent-pictures';
 import type { useAnswerStep } from './use-answer-step';
 
@@ -60,11 +61,13 @@ type AnswerProps = {
   /** The question came with files. */
   withFiles: boolean;
   onRetry?: () => void;
+  /** Writes on where the answer ended too early. */
+  onContinue?: () => void;
   onAllow: ReturnType<typeof useAnswerStep>;
 };
 
 /** Listens to the running text itself, so that a new piece draws only this one message again. */
-export const Answer = memo(({ session, message, bot, withFiles, onRetry, onAllow }: AnswerProps) => {
+export const Answer = memo(({ session, message, bot, withFiles, onRetry, onContinue, onAllow }: AnswerProps) => {
   const copy = useCopyText();
   const { run } = useAction();
   const writing = message.state === State.Writing;
@@ -80,13 +83,14 @@ export const Answer = memo(({ session, message, bot, withFiles, onRetry, onAllow
     <div className="mb-[18px] flex min-w-0 items-start gap-3">
       <BotAvatar face={bot.avatar} size="sm" />
       <AnswerBody name={bot.name} seq={message.seq} text={message.text} thinking={message.thinking} steps={message.steps} sources={message.sources} doubts={message.doubts} onOpenSource={openSource} writing={writing} live={live} seconds={known} onAllow={(...answer) => onAllow(session, ...answer)}>
-        <AnswerOutcome message={message} withFiles={withFiles} onRetry={onRetry} />
+        <AnswerOutcome message={message} withFiles={withFiles} onRetry={onRetry} onContinue={onContinue} />
         {unsaved && <NotSavedNotice onCopy={() => void copy(plainMath(words))} />}
         {!writing && onRetry && <KeptNotice session={session} withFiles={withFiles} />}
         {!writing && (
           <div data-small className="flex flex-wrap items-center gap-1.5 text-[11px] text-text-muted">
             <time>{formatTime(message.created_at)}</time>
             {words && !unsaved && <IconButton size="sm" icon={Copy} label={t('chat.copy')} onClick={() => void copy(plainMath(words))} />}
+            {message.text.trim() && <SaveAnswer text={message.text} sources={message.sources} />}
             {done && onRetry && <IconButton size="sm" icon={RefreshCw} label={t('chat.again')} onClick={onRetry} />}
             <Counts message={message} />
             {message.code === 'not_searched' && (

@@ -1,4 +1,4 @@
-import { CircleStop, RotateCcw, Scissors } from 'lucide-react';
+import { CircleStop, PenLine, RotateCcw, Scissors } from 'lucide-react';
 import { State, type Message } from '../../api/localai/internal/workflows/chat';
 import { Button } from '../../components/button';
 import { FailureCard } from '../../components/failure-card';
@@ -11,8 +11,8 @@ export function otherFailure(code: string, withFiles: boolean) {
   return { title: t('chat.failed_title'), text: t('chat.failed_text') };
 }
 
-/** How an answer ended when it did not simply finish. onRetry is left out for older answers. */
-export function AnswerOutcome({ message, withFiles, onRetry }: { message: Message; withFiles: boolean; onRetry?: () => void }) {
+/** How an answer ended when it did not simply finish. onRetry and onContinue are left out for older answers. */
+export function AnswerOutcome({ message, withFiles, onRetry, onContinue }: { message: Message; withFiles: boolean; onRetry?: () => void; onContinue?: () => void }) {
   const retry = onRetry && <Button size="sm" icon={RotateCcw} onClick={onRetry}>{t('chat.again')}</Button>;
   switch (message.state) {
     case State.Failed:
@@ -26,6 +26,7 @@ export function AnswerOutcome({ message, withFiles, onRetry }: { message: Messag
             <Icon className="size-3.5 shrink-0 text-idle" aria-hidden />
             {t(message.state === State.Cut ? 'chat.cut' : 'chat.stopped')}
           </span>
+          {onContinue && message.text.trim() && <Button size="sm" icon={PenLine} onClick={onContinue}>{t('chat.continue')}</Button>}
           {retry}
         </div>
       );

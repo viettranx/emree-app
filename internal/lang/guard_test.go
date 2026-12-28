@@ -142,6 +142,8 @@ var tables = map[string]string{
 	"internal/workflows/chat/compose.go: cutShort":        "compose",
 	"internal/workflows/chat/compose.go: leftOut":         "compose",
 	"internal/workflows/chat/evidence.go: keptWord":       "keep",
+	"internal/workflows/chat/onward.go: goOnAfter":        "goOn",
+	"internal/workflows/chat/onward.go: halfLine":         "goOn",
 	"internal/workflows/chat/evidence.go: readMore":       "keep",
 	"internal/workflows/dictate/dictate.go: nothing":      "asked, words",
 	"internal/workflows/dictate/dictate.go: question":     "asked",

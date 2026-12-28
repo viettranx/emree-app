@@ -1,9 +1,10 @@
 import { Square, SquareCheckBig } from 'lucide-react';
-import { Lexer, type Token, type Tokens } from 'marked';
+import type { Token, Tokens } from 'marked';
 import { Fragment, memo, useMemo, type ReactNode } from 'react';
 import { Caret } from '../../components/caret';
 import { withCitations } from './cite';
 import { CodeBlock } from './code-block';
+import { decoded, readMarkdown } from './read-markdown';
 
 /*
  * What a model writes is untrusted. Only the tokens named here become elements, always through React:
@@ -12,13 +13,7 @@ import { CodeBlock } from './code-block';
  */
 
 export function Markdown({ text, writing = false }: { text: string; writing?: boolean }) {
-  const blocks = useMemo(() => {
-    try {
-      return new Lexer({ gfm: true, breaks: true }).lex(text).filter((token) => token.type !== 'space');
-    } catch {
-      return null; // nested deeper than the parser can follow
-    }
-  }, [text]);
+  const blocks = useMemo(() => readMarkdown(text), [text]);
   if (!blocks) return <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>;
   if (blocks.length === 0) return writing ? <Caret /> : null;
   return (
@@ -123,13 +118,10 @@ function Table({ table, tail }: { table: Tokens.Table; tail: boolean }) {
   );
 }
 
-const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': '\u00a0' };
-const plain = (text: string) => text.replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (entity) => ENTITIES[entity] ?? entity);
-
 function inline(from: { tokens?: Token[]; text?: string }, tail = false): ReactNode {
   return (
     <>
-      {from.tokens ? from.tokens.map((token, i) => <Fragment key={i}>{piece(token)}</Fragment>) : withCitations(plain(from.text ?? ''))}
+      {from.tokens ? from.tokens.map((token, i) => <Fragment key={i}>{piece(token)}</Fragment>) : withCitations(decoded(from.text ?? ''))}
       {tail && <Caret />}
     </>
   );
@@ -151,7 +143,7 @@ function piece(token: Token): ReactNode {
       // A model may write its sources as a list of addresses, which would make a link of each [1].
       if (/^(\[\d{1,2}\])+$/.test(token.raw)) return withCitations(token.raw);
       // The address is written out: the person sees where it leads and can copy it.
-      const shown = plain(token.text);
+      const shown = decoded(token.text);
       return <>{inline(token)}{shown !== token.href && <span className="text-text-muted"> ({token.href})</span>}</>;
     }
     case 'image':

@@ -16,7 +16,7 @@ const (
 	// paper is for every page.
 	paper = `<style>@page{size:A4;margin:14mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}thead{display:table-header-group}tr,img{break-inside:avoid}</style>`
 	// look is for pages without a style of their own.
-	look = `<style>body{font-family:system-ui,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-size:11pt;line-height:1.5;color:#1c1e21;margin:0}h1{font-size:18pt}h2{font-size:14pt}h3{font-size:12pt}h1,h2,h3{line-height:1.3;break-after:avoid}table{border-collapse:collapse;width:100%;margin:8pt 0}td,th{border:.5pt solid #999;padding:4pt 6pt;text-align:left;vertical-align:top}th{background:#f0f0ee}img{max-width:100%}</style>`
+	look = `<style>body{font-family:system-ui,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-size:11pt;line-height:1.5;color:#1c1e21;margin:0}h1{font-size:18pt}h2{font-size:14pt}h3{font-size:12pt}h1,h2,h3{line-height:1.3;break-after:avoid}table{border-collapse:collapse;width:calc(100% - 2pt);margin:8pt 1pt}td,th{border:.5pt solid #999;padding:4pt 6pt;text-align:left;vertical-align:top}th{background:#f0f0ee}img{max-width:100%}</style>`
 )
 
 var dropped = []string{"script", "iframe", "frame", "frameset", "object", "embed", "applet", "base", "link", "meta", "noscript", "template", "form", "audio", "video", "source"}

@@ -188,10 +188,15 @@ export class ChatStore extends Store<ChatState> {
     return started.session;
   };
 
-  retry = async (session: string, think: boolean) => {
+  retry = (session: string, think: boolean) => this.writeAgain(session, () => ChatService.RetryAnswer(session, think));
+
+  /** Writes the last answer on. */
+  goOn = (session: string) => this.writeAgain(session, () => ChatService.ContinueAnswer(session));
+
+  private writeAgain = async (session: string, start: () => ReturnType<typeof ChatService.RetryAnswer>) => {
     this.request(session); // an older load would take the new pieces for a finished answer
     this.hideKept(session); // before the call: the new attempt can end before Go has answered
-    await unwrap(ChatService.RetryAnswer(session, think), new Started());
+    await unwrap(start(), new Started());
     await this.load(session);
   };
 

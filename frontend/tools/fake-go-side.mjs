@@ -13,7 +13,7 @@ import { ENGLISH, findInEnglish, said } from './in-english.mjs';
 import { chatCalls, fakeChats, LONG_NAME, sendEvent } from './fake-chats.mjs';
 
 // A refusal carries Go's empty value: an empty object for these, null or false for the rest.
-const STRUCTS = new Set(['SystemService.GetAppInfo', 'UpdateService.Check', 'PrivacyService.GetDataSizes', 'PrivacyService.CreateSupportFile', 'PrivacyService.DeleteAllData', 'ChatService.SendMessage', 'ModelsService.GetModels', 'ChatService.RetryAnswer', 'TranslateService.GetText', 'TranslateService.GetDocument', 'TranslateService.SaveTerm', 'TranscriptService.Get', 'BotsService.SaveBot', 'BotsService.CopyBot', 'BotsService.ResetBuiltIn', 'BotsService.TryBot', 'BotsService.SaveTemplate', 'KnowledgeService.Create', 'KnowledgeService.Ask', 'ChatService.GetWeb', 'WebService.GetWebAccess']);
+const STRUCTS = new Set(['SystemService.GetAppInfo', 'UpdateService.Check', 'PrivacyService.GetDataSizes', 'PrivacyService.CreateSupportFile', 'PrivacyService.DeleteAllData', 'ChatService.SendMessage', 'ModelsService.GetModels', 'ChatService.RetryAnswer', 'ChatService.ContinueAnswer', 'TranslateService.GetText', 'TranslateService.GetDocument', 'TranslateService.SaveTerm', 'TranscriptService.Get', 'BotsService.SaveBot', 'BotsService.CopyBot', 'BotsService.ResetBuiltIn', 'BotsService.TryBot', 'BotsService.SaveTemplate', 'KnowledgeService.Create', 'KnowledgeService.Ask', 'ChatService.GetWeb', 'WebService.GetWebAccess']);
 
 /** A person who has been here before: past the first steps, with one model to chat with. */
 export function fakeGoSide({ settings, reports, ...changes } = {}) {

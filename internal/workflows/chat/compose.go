@@ -13,9 +13,11 @@ import (
 )
 
 const (
-	steady   = 0.3              // temperature when there are tools: with more, small models talk about a call instead of making it
-	patience = 10 * time.Minute // how long the person may take to allow a change
-	cutShort = "(Kết quả dài quá nên bị cắt ở đây. Hãy đọc ít dòng hơn mỗi lần.)"
+	steady = 0.3 // temperature when there are tools: with more, small models talk about a call instead of making it
+	// mostAnswer is the longest answer in tokens, about fifteen pages. It ends models that repeat themselves.
+	mostAnswer = 8192
+	patience   = 10 * time.Minute // how long the person may take to allow a change
+	cutShort   = "(Kết quả dài quá nên bị cắt ở đây. Hãy đọc ít dòng hơn mỗi lần.)"
 	// StepsEnded is the code of a finished answer for which the model would have liked to look further.
 	StepsEnded = "steps_ended"
 	// NotSearched is the code of a finished answer that says it searched, although nothing was looked up for it.
@@ -79,6 +81,13 @@ func (c *Chat) compose(ctx context.Context, a *answer, m *Message, who Who, hist
 				m.Steps[n-1].Cut = true
 			}
 			ask.Messages, ask.MustCall = slices.Concat(prompt, work), !ask.NoCall && (must || agent.OnlyFound(m.Steps))
+			if len(work) == 0 && (who.Tools == nil || !who.Tools.HasFolders()) { // with files and pages the room belongs to them
+				n, err := model.Count(ctx, ask)
+				if err != nil {
+					return err
+				}
+				ask.MaxTokens = longestAfter(model.Window(), n)
+			}
 			free = room
 			writing, stop := context.WithCancel(ctx)
 			defer stop()
@@ -156,6 +165,12 @@ func (c *Chat) compose(ctx context.Context, a *answer, m *Message, who Who, hist
 		m.Doubts = doubts(references(m.Text, nil), prompt, results, withFile, clock.Now())
 		return nil
 	}
+}
+
+// longestAfter lets an answer use what a prompt of n tokens leaves free, but only so much that the model can still see the whole exchange at the next question.
+func longestAfter(window, n int) int {
+	answer, room := llm.Share(window)
+	return max(answer, min(mostAnswer, room-n-window/16))
 }
 
 func (c *Chat) with(ctx context.Context, role llm.Role, f func(llm.Model) error) error {

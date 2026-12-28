@@ -72,11 +72,13 @@ export function ChatScreen({ session, think, onThink, onOpened, onEditBot }: Pro
   };
 
   // Stable: it reaches every answer, and a new one would draw the last of them again.
-  const retry = useCallback(() => {
+  const begin = useCallback((start: (session: string) => Promise<void>) => {
     field.current?.focus();
     toBottom(false);
-    if (session) store.retry(session, think).catch((error: unknown) => toast(messageOf(error), 'err'));
-  }, [store, session, think, toast, toBottom]);
+    if (session) start(session).catch((error: unknown) => toast(messageOf(error), 'err'));
+  }, [session, toast, toBottom]);
+  const retry = useCallback(() => begin((id) => store.retry(id, think)), [begin, store, think]);
+  const goOn = useCallback(() => begin(store.goOn), [begin, store]);
   const allow = useCallback<typeof answerStep>((...answer) => {
     field.current?.focus({ preventScroll: true }); // the pressed button goes away
     return answerStep(...answer);
@@ -102,7 +104,7 @@ export function ChatScreen({ session, think, onThink, onOpened, onEditBot }: Pro
               {!session && <ChatEmpty bot={bot} web={web !== null} onIdea={block ? undefined : (idea) => field.current?.write(idea)} />}
               {session && (!conversation || conversation.status === 'loading') && <ChatLoading />}
               {conversation?.status === 'failed' && <LoadFailed message={conversation.message} onRetry={() => session && void store.load(session)} />}
-              {session && conversation?.status === 'ready' && <Thread session={session} bot={bot} messages={conversation.data} onRetry={retry} onAllow={allow} />}
+              {session && conversation?.status === 'ready' && <Thread session={session} bot={bot} messages={conversation.data} onRetry={retry} onContinue={goOn} onAllow={allow} />}
             </div>
           </div>
           {away && (

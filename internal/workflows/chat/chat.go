@@ -97,6 +97,7 @@ type Chat struct {
 type answer struct {
 	Started
 	before Message // the answer that is written again; empty for a new one
+	onward bool    // before is not replaced but gets longer
 	stop   context.CancelFunc
 	done   chan struct{}
 	// Both are guarded by Chat.mu.
@@ -146,7 +147,7 @@ func (c *Chat) Send(ctx context.Context, session, bot, text string, think, web b
 	if size > maxMessage || len(list) > maxFiles {
 		return Started{}, ErrTooBig
 	}
-	return c.start(think, func() (string, Message, error) {
+	return c.start(think, false, func() (string, Message, error) {
 		// An answer that was only in memory goes to the disk first, or the question is refused: it would be lost otherwise.
 		if m, ok := c.unsaved[session]; ok {
 			if err := c.save(session, m); err != nil {
@@ -161,13 +162,21 @@ func (c *Chat) Send(ctx context.Context, session, bot, text string, think, web b
 
 // Retry writes the last answer of a conversation again. The earlier one stays until the new one is complete.
 func (c *Chat) Retry(ctx context.Context, session string, think bool) (Started, error) {
-	return c.start(think, func() (string, Message, error) {
-		m, err := c.again(ctx, session)
+	return c.start(think, false, func() (string, Message, error) {
+		m, err := c.again(ctx, session, false)
 		return session, m, err
 	})
 }
 
-func (c *Chat) start(think bool, prepare func() (string, Message, error)) (Started, error) {
+// Continue writes the last answer of a conversation on from where it was cut off or stopped.
+func (c *Chat) Continue(ctx context.Context, session string) (Started, error) {
+	return c.start(false, true, func() (string, Message, error) {
+		m, err := c.again(ctx, session, true)
+		return session, m, err
+	})
+}
+
+func (c *Chat) start(think, onward bool, prepare func() (string, Message, error)) (Started, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.live != nil || c.shut {
@@ -178,7 +187,10 @@ func (c *Chat) start(think bool, prepare func() (string, Message, error)) (Start
 		return Started{}, err
 	}
 	ctx, stop := context.WithCancel(c.life)
-	a := &answer{Started: Started{session, before.Seq}, before: before, stop: stop, done: make(chan struct{})}
+	a := &answer{Started: Started{session, before.Seq}, before: before, onward: onward, stop: stop, done: make(chan struct{})}
+	if onward {
+		a.steps = before.Steps // they stay in sight
+	}
 	c.live = a
 	go c.run(ctx, a, think)
 	return a.Started, nil
@@ -269,7 +281,8 @@ func (c *Chat) run(ctx context.Context, a *answer, think bool) {
 	}
 	m.endSteps()
 	end := Changed{Session: a.Session, Seq: a.Seq, State: m.State, Code: m.Code}
-	if m.State != Done && m.State != Cut && a.before.Text != "" && !m.changedFiles() {
+	longer := a.onward && m.State == Stopped && len(m.Text) > len(a.before.Text)
+	if m.State != Done && m.State != Cut && a.before.Text != "" && !longer && (a.onward || !m.changedFiles()) {
 		m, end.Kept = a.before, true
 	}
 	err = c.save(a.Session, m)
@@ -304,6 +317,9 @@ func (c *Chat) write(ctx context.Context, a *answer, m *Message, think bool) err
 	who, err := c.who(ctx, bot)
 	if err != nil {
 		return err
+	}
+	if a.onward {
+		return c.goOn(ctx, a, m, who, history[:len(history)-1])
 	}
 	if past := history[:len(history)-1]; who.Tools != nil {
 		who.Tools.In(&stored{c, a.Session, addresses(past), usedFiles(past)}, past[len(past)-1].Text)

@@ -98,6 +98,11 @@ export function chatCalls(state) {
       chats.messages[id] = [...chats.messages[id].slice(0, -1), reply(seq, { state: 'writing' })];
       return { session: id, seq };
     },
+    'ChatService.ContinueAnswer': (id) => {
+      Object.assign(last(id), { state: 'writing' });
+      return { session: id, seq: last(id).seq };
+    },
+    'ChatService.SaveAnswer': (name, kind) => `${name}.${kind}`,
     'ChatService.StopAnswer': (id) => {
       if (chats.messages[id]) Object.assign(last(id), { state: 'stopped', text: 'Đã viết tới đây' });
       return true;

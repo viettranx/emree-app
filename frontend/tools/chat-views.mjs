@@ -127,6 +127,11 @@ export const CHAT_VIEWS = [
   }],
   ['chat-stopped', {}, open('Thư gửi')],
   ['chat-cut', {}, open('Tóm tắt')],
+  ['chat-save', {}, async (page) => {
+    await open('Báo giá')(page);
+    await page.getByRole('button', { name: 'Tải câu trả lời về' }).click();
+    await page.getByRole('menu').waitFor();
+  }],
   ...['no_engine', 'no_model', 'no_look', 'no_memory', 'too_long', 'engine'].map((code) => [`chat-failed-${code}`, {}, open(`Lỗi ${code}`)]),
   ['chat-failed-midway', {}, open('Trả lời dở')],
   ...[['stopped', ''], ['failed', 'no_memory'], ['failed', 'engine']].map(([state, code]) => [`chat-kept-${code || state}`, {}, async (page) => {

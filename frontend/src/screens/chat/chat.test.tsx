@@ -188,3 +188,16 @@ test('an answer that is not on the disk says so, and a refused next question sta
   expect(field().textContent).toBe('Tiếp nhé');
   expect(screen.getByText('Câu trả lời này chưa lưu được')).toBeTruthy();
 });
+
+test('an answer that was cut off can be written on', async () => {
+  vi.mocked(ChatService.GetMessages).mockImplementation(() => answer([asked, reply(State.Cut, 'Phần một')]));
+  vi.mocked(ChatService.ContinueAnswer).mockImplementation(() => answer({ session: 's', seq: 2 }));
+  show('s');
+  const goOn = await screen.findByRole('button', { name: 'Viết tiếp' });
+  vi.mocked(ChatService.GetMessages).mockImplementation(() => answer([asked, reply(State.Writing)]));
+  fireEvent.click(goOn);
+  await screen.findByRole('button', { name: 'Dừng trả lời' });
+  expect(ChatService.ContinueAnswer).toHaveBeenCalledWith('s');
+  send('chat.delta', delta(1, 'Phần một và hai'));
+  await waitFor(() => expect(screen.getByText(/Phần một và hai/)).toBeTruthy());
+});

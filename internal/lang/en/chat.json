@@ -15,5 +15,7 @@
   "Hãy tóm tắt ngắn gọn nội dung chính của tài liệu.": "Briefly summarize the main points of the document.",
   "Hãy cho biết trong ảnh có gì. Nếu ảnh có chữ thì chép lại đầy đủ.": "Say what is in the picture. If it has text, copy all of it.",
   "[không có tiếng nói]": "[no speech]",
-  "Chép lại đúng từng lời nói trong đoạn ghi âm, bằng đúng ngôn ngữ người nói đang dùng. Chỉ viết lời nói, không dịch, không trả lời, không thêm gì khác. Nếu không nghe thấy lời nói nào thì chỉ viết: %s": "Write down exactly what is said in the recording, word for word, in the language the speaker is using. Write only what is said. Do not translate, do not answer, and do not add anything else. If you hear no speech, write only: %s"
+  "Chép lại đúng từng lời nói trong đoạn ghi âm, bằng đúng ngôn ngữ người nói đang dùng. Chỉ viết lời nói, không dịch, không trả lời, không thêm gì khác. Nếu không nghe thấy lời nói nào thì chỉ viết: %s": "Write down exactly what is said in the recording, word for word, in the language the speaker is using. Write only what is said. Do not translate, do not answer, and do not add anything else. If you hear no speech, write only: %s",
+  "Câu trả lời trên bị ngắt giữa chừng. Hãy viết tiếp ngay sau dòng cuối cùng, giữ nguyên ngôn ngữ và cách trình bày, cho tới khi trọn vẹn. Không chào hỏi, không giải thích, không nhắc lại phần đã viết.": "The answer above was cut off. Go on right after its last line, in the same language and layout, until it is complete. Do not greet, do not explain, and do not repeat what is already written.",
+  "Dòng đang viết dở là: %s\nHãy viết lại trọn vẹn dòng này trước rồi viết tiếp.": "The unfinished line is: %s\nFirst write this line again in full, then go on."
 }

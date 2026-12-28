@@ -190,7 +190,7 @@ func writeCSV(s parsers.NewSheet) ([]byte, error) {
 		record := make([]string, len(cells))
 		for i, c := range cells {
 			if record[i] = cellText(c); !isNumber(c) {
-				record[i] = harmless(record[i])
+				record[i] = parsers.Harmless(record[i])
 			}
 		}
 		return w.Write(record)
@@ -212,11 +212,3 @@ func writeCSV(s parsers.NewSheet) ([]byte, error) {
 }
 
 func isNumber(v any) bool { _, ok := v.(float64); return ok }
-
-// harmless keeps Excel from running a text of a stranger as a formula. A phone number such as +84 90 stays as it is.
-func harmless(s string) string {
-	if s == "" || !strings.ContainsRune("=@+-\t\r", rune(s[0])) || strings.ContainsRune("+-", rune(s[0])) && strings.Trim(s[1:], "0123456789 .,") == "" {
-		return s
-	}
-	return "'" + s
-}

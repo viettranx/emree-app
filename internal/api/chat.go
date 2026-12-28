@@ -5,7 +5,10 @@ import (
 	"encoding/base64"
 
 	"localai/internal/agent"
+	"localai/internal/export"
+	"localai/internal/lang"
 	"localai/internal/netgate"
+	"localai/internal/pdf"
 	"localai/internal/workflows/chat"
 )
 
@@ -57,6 +60,38 @@ func (s *ChatService) GetPicture(ctx context.Context, session string, seq, n int
 // RetryAnswer writes the last answer of a conversation again.
 func (s *ChatService) RetryAnswer(ctx context.Context, session string, think bool) Result[chat.Started] {
 	return with(s.core, "RetryAnswer", func() (chat.Started, error) { return s.core.chat.Retry(ctx, session, think) })
+}
+
+// ContinueAnswer writes the last answer of a conversation on when it was cut off or stopped.
+func (s *ChatService) ContinueAnswer(ctx context.Context, session string) Result[chat.Started] {
+	return with(s.core, "ContinueAnswer", func() (chat.Started, error) { return s.core.chat.Continue(ctx, session) })
+}
+
+const mostToSave = 8 << 20 // bytes
+
+// SaveAnswer writes an answer as a file into a folder the person chooses. kind is "docx", "pdf", "csv" or "md".
+// content is Markdown for the last one and otherwise the simple page the answer was drawn as. Data is the name of the file, or empty when the person cancelled.
+func (s *ChatService) SaveAnswer(ctx context.Context, name, kind, content string) Result[string] {
+	return s.core.save("SaveAnswer", lang.T("Lưu câu trả lời vào thư mục"), func() (string, []byte, error) {
+		if len(content) > mostToSave {
+			return "", nil, chat.ErrTooBig
+		}
+		var b []byte
+		var err error
+		switch kind {
+		case "docx":
+			b, err = export.Word(content)
+		case "csv":
+			b, err = export.CSV(content)
+		case "pdf":
+			b, err = pdf.Maker{}.PDF(ctx, "answer.html", []byte(content))
+		case "md":
+			b = []byte(content)
+		default:
+			err = errNoFile
+		}
+		return name + "." + kind, b, err
+	})
 }
 
 // StopAnswer keeps what is written so far.

@@ -60,7 +60,7 @@ func (s *ReportsService) Restore(ctx context.Context, id string) Result[reports.
 
 // Export writes a template into a folder the person chooses. Data is the name of the file, or empty when the person cancelled.
 func (s *ReportsService) Export(ctx context.Context, id string) Result[string] {
-	return s.save("Export", lang.T("Xuất mẫu báo cáo vào thư mục"), func() (string, []byte, error) { return s.core.reports.Export(ctx, id) })
+	return s.core.save("Export", lang.T("Xuất mẫu báo cáo vào thư mục"), func() (string, []byte, error) { return s.core.reports.Export(ctx, id) })
 }
 
 // Import keeps a template from a file the person chooses. A file with a mistake is refused as a whole. Data is nil when the person cancelled.
@@ -207,12 +207,12 @@ func (s *ReportsService) StopRemark(session string) Result[bool] {
 
 // Save writes the report as an HTML file into a folder the person chooses. Data is the name of the file, or empty when the person cancelled.
 func (s *ReportsService) Save(ctx context.Context, session string, q reports.Query) Result[string] {
-	return s.save("Save", lang.T("Lưu báo cáo vào thư mục"), func() (string, []byte, error) { return s.core.reports.File(ctx, session, q, false) })
+	return s.core.save("Save", lang.T("Lưu báo cáo vào thư mục"), func() (string, []byte, error) { return s.core.reports.File(ctx, session, q, false) })
 }
 
 // Print is Save for a PDF file.
 func (s *ReportsService) Print(ctx context.Context, session string, q reports.Query) Result[string] {
-	return s.save("Print", lang.T("Lưu tệp PDF vào thư mục"), func() (string, []byte, error) {
+	return s.core.save("Print", lang.T("Lưu tệp PDF vào thư mục"), func() (string, []byte, error) {
 		name, page, err := s.core.reports.File(ctx, session, q, true)
 		if err != nil {
 			return "", nil, err
@@ -289,10 +289,10 @@ func (s *ReportsService) ask(title, kind, endings string) (string, error) {
 	return s.core.System.PickFile(title, kind, endings)
 }
 
-// save asks for a folder and writes what f makes there.
-func (s *ReportsService) save(call, title string, f func() (string, []byte, error)) Result[string] {
-	dir, err := s.core.pick(title)
-	return with(s.core, call, func() (string, error) {
+// save asks for a folder and writes what f makes there. Data is the name of the file, or empty when the person cancelled.
+func (c *Core) save(call, title string, f func() (string, []byte, error)) Result[string] {
+	dir, err := c.pick(title)
+	return with(c, call, func() (string, error) {
 		if err != nil || dir == "" {
 			return "", err
 		}

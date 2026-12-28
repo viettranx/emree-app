@@ -255,3 +255,11 @@ func dayOf(s string) string {
 	t, _ := time.Parse(time.DateOnly, s)
 	return lang.Day(t)
 }
+
+// Harmless keeps Excel from running a text of a stranger as a formula. A phone number such as +84 90 stays as it is.
+func Harmless(s string) string {
+	if s == "" || !strings.ContainsRune("=@+-\t\r", rune(s[0])) || strings.ContainsRune("+-", rune(s[0])) && strings.Trim(s[1:], "0123456789 .,") == "" {
+		return s
+	}
+	return "'" + s
+}

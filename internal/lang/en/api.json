@@ -178,5 +178,6 @@
   "App chưa xem được có bản mới không. Bạn kiểm tra mạng rồi thử lại nhé.": "The app could not look for a new version. Check the network and try again.",
   "App chưa tải được bản mới. Bạn kiểm tra mạng rồi thử lại nhé.": "The new version could not be downloaded. Check the network and try again.",
   "Bản mới chưa cài được, bản đang dùng vẫn nguyên. Bạn thử lại nhé.": "The new version could not be installed. Your current version is unchanged. Try again.",
-  "Bạn đang dùng bản mới nhất.": "You have the newest version."
+  "Bạn đang dùng bản mới nhất.": "You have the newest version.",
+  "Lưu câu trả lời vào thư mục": "Save the answer in a folder"
 }

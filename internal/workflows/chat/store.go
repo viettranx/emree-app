@@ -243,8 +243,9 @@ func (c *Chat) begin(ctx context.Context, session, bot, text string, web bool, l
 	return session, last + 2, tx.Commit()
 }
 
-// again marks the last answer as being written and returns it. Its text stays in the database, so that a crash does not cost it. c.mu is held.
-func (c *Chat) again(ctx context.Context, session string) (Message, error) {
+// again marks the last answer as being written and returns it. Its text stays in the database, so that a crash does not cost it.
+// onward is for an answer that ended too early. c.mu is held.
+func (c *Chat) again(ctx context.Context, session string, onward bool) (Message, error) {
 	unsaved, lost := c.unsaved[session]
 	list, err := c.messages(ctx, session, unsaved, lost)
 	if err != nil {
@@ -254,6 +255,9 @@ func (c *Chat) again(ctx context.Context, session string) (Message, error) {
 		return Message{}, ErrNoSession
 	}
 	m := list[len(list)-1]
+	if onward && (m.State != Cut && m.State != Stopped || strings.TrimSpace(m.Text) == "") {
+		return Message{}, ErrNoSession
+	}
 	if m.Code == "not_saved" {
 		m.Code = ""
 	}
