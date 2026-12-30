@@ -21,7 +21,7 @@ type Kind string
 const (
 	Discrete   Kind = "discrete"   // memory of its own
 	Integrated Kind = "integrated" // borrows from the main memory, usually slow
-	Unified    Kind = "unified"    // Apple Silicon: processor and graphics share all memory
+	Unified    Kind = "unified"    // Apple Silicon and NVIDIA RTX Spark: processor and graphics share all memory
 )
 
 // Makers with a name of their own. Any other is OtherVendor.
@@ -216,10 +216,20 @@ wait:
 func finishGPUs(p *Profile) {
 	// The maker's library reads the card itself, the system only knows a budget: keep the better source for NVIDIA.
 	exact := slices.ContainsFunc(p.GPUs, func(g GPU) bool { return g.Vendor == NVIDIA && !g.Estimated })
+	shared := map[string]int64{}
+	for _, g := range p.GPUs {
+		if g.Vendor == NVIDIA && g.Estimated && g.Kind == Unified {
+			shared[g.ID] = g.Limit
+		}
+	}
 	p.GPUs = slices.DeleteFunc(p.GPUs, func(g GPU) bool { return exact && g.Vendor == NVIDIA && g.Estimated })
 	seen := map[string]int{}
 	for i := range p.GPUs {
 		g := &p.GPUs[i]
+		if limit, ok := shared[g.ID]; ok {
+			// Of memory that is shared, NVIDIA's library only tells the few gigabytes Windows sets aside: 8 of 128 GB on an RTX Spark.
+			g.Kind, g.Limit, g.Estimated = Unified, limit, true
+		}
 		// Two equal cards differ only in their place in the list.
 		n := seen[g.ID]
 		seen[g.ID]++
@@ -229,7 +239,7 @@ func finishGPUs(p *Profile) {
 		}
 		g.Memory = p.RAM
 		if g.Limit == 0 {
-			g.Limit, g.Estimated = p.RAM.Total*65/100, true // the share in the engines report, for when Metal cannot be asked
+			g.Limit, g.Estimated = p.RAM.Total*65/100, true // the share in the engines report, for when the system cannot be asked
 		}
 	}
 }

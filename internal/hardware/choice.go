@@ -104,7 +104,10 @@ func WithEngineDevices(p Profile, devices []EngineDevice) Profile {
 		switch {
 		case d.Memory.Total <= 0:
 		case g.Kind == Unified:
-			g.Limit, g.Estimated = d.Memory.Total, false
+			if len(g.Engine) == 1 || d.Memory.Total > g.Limit { // another backend may see less of the same memory
+				g.Limit = d.Memory.Total
+			}
+			g.Estimated = false
 		case g.Memory.Total > 0 && !g.Estimated: // the maker's own library reads the card at this moment; the list may be older
 		default:
 			total := d.Memory.Total
