@@ -7,7 +7,6 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"syscall"
 	"time"
 )
@@ -56,7 +55,9 @@ func supervise(binary string, args []string) int {
 	c.SysProcAttr = engineAttr()
 	if key := os.Getenv(inputKey); key != "" {
 		_ = os.Unsetenv(inputKey)
-		c.Stdin = strings.NewReader(key + "\n")
+		if hand(c, key) != nil {
+			return exitMissing
+		}
 	}
 	if c.Start() != nil {
 		return exitMissing

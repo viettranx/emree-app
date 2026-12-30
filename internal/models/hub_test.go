@@ -538,3 +538,50 @@ func TestWhatIsWrongWithADriver(t *testing.T) {
 		}
 	}
 }
+
+func TestBasaltGoesFirstOnARM(t *testing.T) {
+	usual, fast, light := entry("usual", "chat", 3, 6), entry("fast", "chat", 2, 6), entry("light", "chat", 1, 2)
+	usual.Roles, fast.Roles, light.Roles = []string{"chat", "translate"}, []string{"chat", "translate"}, []string{"chat", "translate"}
+	usual.Starter, fast.Starter = true, true
+	fast.Engine = "pack"
+	w := mac(t, usual, fast, light)
+	w.list.Engines = []catalogue.Engine{{ID: "pack", Kind: "basalt", Requires: catalogue.Requires{OS: "windows", Arch: "arm64", MinDriver: "617.67"}}}
+	w.o.Basalt = func(context.Context, *catalogue.Engine, string) (string, error) { return "/basalt", nil }
+	card := "NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)"
+	w.o.Probe = func(context.Context) hardware.Profile {
+		mem := hardware.Memory{Total: 100 * gib, Free: 90 * gib}
+		return hardware.Profile{OS: hardware.OS{System: "windows"}, Arch: "arm64", RAM: mem, GPU: "g",
+			GPUs: []hardware.GPU{{ID: "g", Vendor: hardware.NVIDIA, Name: card, Driver: "617.67", Kind: hardware.Unified, Memory: mem, Limit: 100 * gib, Engine: []string{"CUDA0"}}}}
+	}
+	best := func() (out string) {
+		w.last = nil
+		v, err := w.View(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, md := range v.Models {
+			if len(md.BestFor) == 2 {
+				out = md.ID
+			}
+		}
+		return out
+	}
+	if got := best(); got != "fast" {
+		t.Errorf("suggested %q", got)
+	}
+	w.install("usual")
+	w.install("fast")
+	w.last = nil
+	if got := w.Chosen(t.Context(), llm.Chat); got != "fast" {
+		t.Errorf("used %q", got)
+	}
+	w.broken = map[string]bool{"fast": true}
+	if got := best(); got != "usual" || w.Chosen(t.Context(), llm.Chat) != "usual" {
+		t.Errorf("no way back from an engine that does not run: %q", got)
+	}
+	w.broken = map[string]bool{}
+	card = "NVIDIA RTX 4000 Ada"
+	if got := best(); got != "usual" {
+		t.Errorf("suggested %q for an older card", got)
+	}
+}

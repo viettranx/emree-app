@@ -266,6 +266,9 @@ func (h *Hub) choose(ctx context.Context, p hardware.Profile, role llm.Role, fil
 			return md, nil
 		}
 	}
+	if id := h.ownFirst(p, role, func(md *catalogue.Model) bool { return files[md.ID] != "" }); id != "" {
+		return list.Find(id), nil
+	}
 	var have []fit.Model
 	for i := range list.Models {
 		if md := &list.Models[i]; files[md.ID] != "" && serves(md, role) {
