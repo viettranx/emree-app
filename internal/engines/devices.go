@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -62,6 +63,21 @@ func (d *Devices) Of(ctx context.Context, binary, drivers string) ([]hardware.En
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	return d.list, d.ok && d.key == key
+}
+
+// IsCUDA tells an NVIDIA card that is used in its own way.
+func IsCUDA(d hardware.EngineDevice) bool { return d.Backend == "cuda" }
+
+// CheckCUDA says whether an engine sees an NVIDIA card through CUDA.
+func CheckCUDA(ctx context.Context, binary string) error {
+	list, err := listDevices(binary)
+	if err != nil {
+		return err
+	}
+	if !slices.ContainsFunc(list, IsCUDA) {
+		return ErrUnfit
+	}
+	return ctx.Err()
 }
 
 func listDevices(binary string) ([]hardware.EngineDevice, error) {

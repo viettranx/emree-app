@@ -13,6 +13,7 @@ import (
 	"localai/internal/catalogue"
 	"localai/internal/clock"
 	"localai/internal/comfy"
+	"localai/internal/cuda"
 	"localai/internal/downloads"
 	"localai/internal/driver"
 	"localai/internal/engines"
@@ -95,6 +96,7 @@ type Core struct {
 	driver   *driver.Installer
 	update   *update.Updater
 	basalt   *basalt.Kit
+	cuda     *cuda.Kit
 	comfy    *comfy.Kit
 	list     func() *catalogue.List
 	chat     *chat.Chat
@@ -122,6 +124,7 @@ type Core struct {
 	hushAll   context.CancelFunc
 
 	fetching             func()         // ends the downloads and waits for them
+	hasten               func()         // fetches the faster engine for an NVIDIA card in the background, when it is time for that
 	trying               sync.WaitGroup // first runs of a model with an engine of its own, and unpacking
 	pictureKit, voiceKit *unpacker
 }

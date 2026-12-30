@@ -25,8 +25,8 @@ const (
 	keyOption     = "--api-key-file"
 )
 
-// ErrUnfit means that Basalt says it cannot run on this machine.
-var ErrUnfit = errors.New("basalt cannot run on this machine")
+// ErrUnfit means that an engine which the app fetched says it cannot run on this machine.
+var ErrUnfit = errors.New("the engine cannot run on this machine")
 
 func basaltArguments(l Launch, s step, addr netip.AddrPort, name string) []string {
 	a := []string{

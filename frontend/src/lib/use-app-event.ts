@@ -1,6 +1,7 @@
 import { Events } from '@wailsio/runtime';
 import { useEffect } from 'react';
 import type { Step } from '../api/localai/internal/agent';
+import type { Status as CUDAStatus } from '../api/localai/internal/cuda';
 import type { Progress } from '../api/localai/internal/downloads';
 import type { Status as FFmpegStatus } from '../api/localai/internal/ffmpeg';
 import type { Gap } from '../api/localai/internal/flow';
@@ -71,6 +72,8 @@ type AppEvents = {
   'translate.changed': { run: string };
   'ffmpeg.state': FFmpegStatus;
   'vc.state': VCStatus;
+  /** The faster engine for NVIDIA cards. */
+  'cuda.state': CUDAStatus;
   'update.state': UpdateStatus;
   'transcript.progress': TranscriptMoved;
   'transcript.changed': { id: string };

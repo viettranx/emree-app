@@ -8,6 +8,7 @@ import { Note } from '../../components/note';
 import { PagePanel } from '../../layout/page-panel';
 import { t } from '../../lib/translate';
 import { ImportNote } from './import-note';
+import { FasterEngine } from './faster-engine';
 import { MachineCard } from './machine-card';
 import { useModels, useModelsStore } from './models-context';
 import { RoleGroup } from './role-group';
@@ -35,6 +36,7 @@ function Content({ view: { machine, engine_ready, models } }: { view: View }) {
     <>
       {!engine_ready && <Note tone="muted" icon={Info} title={t('models.no_engine_title')}>{t('models.no_engine_text')}</Note>}
       <MachineCard machine={machine} />
+      <FasterEngine />
       {models.length === 0 && <Empty icon={Box} title={t('models.empty_title')} text={t('models.empty_text')} />}
       <RoleGroup models={models} role="chat" />
       <RoleGroup models={models} role="translate" />

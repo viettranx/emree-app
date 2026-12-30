@@ -109,6 +109,13 @@ jobs:
           /usr/lib/emree-local-ai/engine/llama-server --version
           python3 -c 'import ctypes, sys; assert ctypes.CDLL(sys.argv[1]).ear_version() == 1' /usr/lib/emree-local-ai/speech/libear.so
           [ "$(dpkg-query -W -f '${Version}' emree-local-ai)" = "$VERSION" ]
+      - name: Try the CUDA engine that the app fetches # there is no card here, but it has to arrive, start and find all of its libraries
+        run: |
+          LOCALAI_TRY_CUDA="$RUNNER_TEMP/cuda" go test -count=1 -timeout 10m -run TestTheRealFiles ./internal/cuda
+          cd "$RUNNER_TEMP"/cuda/engines/cuda/*/
+          ./llama-server --version
+          missing=$(ldd libggml-cuda.so | grep 'not found' | grep -v 'libcuda.so.1' || true) # that one comes with the driver
+          [ -z "$missing" ] || { echo "::error::$missing"; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: ubuntu, path: packages/*.deb, if-no-files-found: error, compression-level: 0, retention-days: 7 }
 
@@ -171,7 +178,6 @@ jobs:
             $answer = @{ load = @{ library = "$app\speech"; model = "$app\$model"; cpu = $true } } | ConvertTo-Json -Compress | & $program @arguments
             if ($answer -notmatch '"error":"model"') { throw "the speech engine for $model does not load: $answer" }
           }
-          if ((Test-Path "$app\engine\cublas64_13.dll") -and -not (Get-ChildItem $app -Recurse -Filter NVIDIA-CUDA-LICENSE.txt)) { throw 'the licence of CUDA is missing' }
           Set-Content "$app\left-over.txt" x
           Run $setup '/S', '/UPDATE'
           if (Test-Path "$app\left-over.txt") { throw 'the old version was not replaced' }

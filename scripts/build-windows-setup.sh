@@ -28,7 +28,6 @@ cp "$here/../LICENSE" "$work/licences/LICENSE.txt"
 cp "$here/../NOTICE" "$work/licences/NOTICE.txt"
 cat "$speech/licenses/LICENSE" "$speech/licenses/ggml/LICENSE" "$speech"/licenses/src/third_party/*/LICENSE > "$work/licences/transcribe.cpp-LICENSE.txt"
 native() { if command -v cygpath >/dev/null; then cygpath -w "$1"; else echo "$1"; fi; } # on Windows NSIS finds no files behind a slash
-if [ -n "$(find "$work/engine" -name 'cudart64_*' -o -name 'cublas*')" ]; then cp "$here/windows/NVIDIA-CUDA-LICENSE.txt" "$work/licences/"; fi # NVIDIA's own libraries came along
 version=${VERSION:?give a version such as 1.2.3}
 makensis -V2 -INPUTCHARSET UTF8 -DNAME="$name" -DID="$(field id)" -DPUBLISHER="$(field publisher)" -DHOME="$(field home)" -DVERSION="$version" \
   -DSOURCE="$(native "$work")" -DICON="$(native "$(full "$brand")/icon.ico")" -DSETUP="$(native "$setup")" "$(native "$here/windows/setup.nsi")"

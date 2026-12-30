@@ -168,6 +168,11 @@ func (h *Hub) Resolve(ctx context.Context, role llm.Role) (engines.Launch, error
 		return engines.Launch{}, err
 	}
 	p := h.probe(ctx) // before the lock: a slow driver must not hold up the engine
+	if md.Engine == "" {
+		if now, err := h.engine(); err != nil || now != binary {
+			return h.Resolve(ctx, role) // a faster engine arrived meanwhile, and it has other names for the cards
+		}
+	}
 	runs, err := h.runs(ctx, p)
 	if err != nil {
 		return engines.Launch{}, err

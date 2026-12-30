@@ -1,8 +1,11 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -11,6 +14,7 @@ import (
 	"localai/internal/brand"
 	"localai/internal/catalogue"
 	"localai/internal/comfy"
+	"localai/internal/cuda"
 	"localai/internal/downloads"
 	"localai/internal/driver"
 	"localai/internal/engines"
@@ -57,6 +61,9 @@ func (c *Core) openModels(ctx context.Context) error {
 		Emit: func(p downloads.Progress) {
 			c.emit("download.progress", p)
 			c.packMoved(p)
+			if p.State == downloads.Done {
+				c.hasten()
+			}
 			if p.State == downloads.Done && c.models.OwnEngine(p.ID) {
 				c.trying.Go(func() { c.tryOwnEngine(life) })
 			}
@@ -72,10 +79,15 @@ func (c *Core) openModels(ctx context.Context) error {
 	c.pictureKit = &unpacker{core: c, kit: &c.comfy.Kit, models: func() []*catalogue.Model { return c.packs("") }, busy: func() bool { return c.shop.Busy() }, event: "fashion.changed", life: life}
 	c.voiceKit = &unpacker{core: c, kit: &c.voice.Kit, models: c.voices, busy: func() bool { return c.reader.Busy() }, event: "speak.changed", life: life}
 	c.basalt = basalt.New(c.store, c.downloads.Open, engines.CheckBasalt)
+	c.cuda = cuda.New(c.store, c.gate, engines.CheckCUDA)
+	if os.Getenv("LOCALAI_ENGINE") != "" {
+		c.cuda.Refuse() // a developer chose the engine
+	}
+	c.hasten = func() { c.trying.Go(func() { c.fetchCUDA(life) }) }
 	devices := &engines.Devices{}
 	c.models = models.New(models.Options{
 		List: list.List, Downloads: c.downloads, Setting: c.settings.String,
-		Engine: func() string { return c.Engine },
+		Engine: c.usualEngine,
 		Basalt: c.basalt.Binary,
 		OnBroken: func(id string) {
 			if life.Err() == nil {
@@ -89,10 +101,18 @@ func (c *Core) openModels(ctx context.Context) error {
 			for _, g := range p.GPUs {
 				drivers += g.ID + g.Driver + "|"
 			}
-			if list, ok := devices.Of(ctx, c.Engine, drivers); ok {
-				p = hardware.WithEngineDevices(p, list)
+			for {
+				binary := c.usualEngine()
+				list, ok := devices.Of(ctx, binary, drivers)
+				if ok && binary != c.Engine && !slices.ContainsFunc(list, engines.IsCUDA) {
+					c.cuda.Refuse() // the card or its driver is gone; the engine in the package sees what is left
+					continue
+				}
+				if ok {
+					p = hardware.WithEngineDevices(p, list)
+				}
+				return p
 			}
-			return p
 		},
 	})
 	if c.Models == nil {
@@ -117,7 +137,35 @@ func (c *Core) openModels(ctx context.Context) error {
 		}
 	}()
 	c.fetching = func() { end(); <-done; c.trying.Wait() }
+	c.hasten()
 	return errors.Join(c.pictureKit.resume(ctx), c.voiceKit.resume(ctx))
+}
+
+// usualEngine is the CUDA one where it is there, otherwise the one that came with the app.
+func (c *Core) usualEngine() string { return cmp.Or(c.cuda.Path(), c.Engine) }
+
+// fetchCUDA brings the faster engine to a computer with an NVIDIA card. It waits for the first model and lets the downloads of models go first,
+// so it runs at the start of the app and after each of them. Until it is there, and where it does not run, the engine in the package does the work.
+func (c *Core) fetchCUDA(ctx context.Context) {
+	if s := c.cuda.Status(); s.Size == 0 || s.State == cuda.Ready || c.vc.Missing() || os.Getenv("LOCALAI_ENGINE") != "" {
+		return
+	}
+	if here, err := c.downloads.Installed(ctx); err != nil || len(here) == 0 {
+		return
+	}
+	running, err := c.downloads.List(ctx)
+	if err != nil || slices.ContainsFunc(running, func(p downloads.Progress) bool { return p.State != downloads.Paused && p.State != downloads.Failed }) {
+		return
+	}
+	if !c.cuda.Suits(c.models.Profile(ctx)) {
+		return
+	}
+	switch err := c.cuda.Fetch(ctx, func(s cuda.Status) { c.emit("cuda.state", s) }); {
+	case err == nil:
+		c.emit("models.changed", nil)
+	case ctx.Err() == nil:
+		c.log.Fail("engine.cuda_failed")
+	}
 }
 
 // tryOwnEngine opens the chat model once after a model with an engine of its own has arrived. If that engine does not run here,
@@ -299,6 +347,16 @@ func (s *DriverService) Install() Result[bool] {
 	}
 	err := s.core.driver.Install()
 	return with(s.core, "Install", func() (bool, error) { return err == nil, err })
+}
+
+// Engine says how far the faster engine for NVIDIA cards is. Event: cuda.state while it is fetched, and once at the end.
+func (s *DriverService) Engine() Result[cuda.Status] {
+	return with(s.core, "Engine", func() (cuda.Status, error) { return s.core.cuda.Status(), nil })
+}
+
+// FetchEngine tries again to get it and does not wait for the end.
+func (s *DriverService) FetchEngine() Result[bool] {
+	return with(s.core, "FetchEngine", func() (bool, error) { s.core.hasten(); return true, nil })
 }
 
 func (s *DriverService) Reboot() Result[bool] {

@@ -47,7 +47,7 @@ To run it without the installer, put the engines into `out/LocalAI-windows/engin
 
 ### Windows on ARM
 
-For computers with NVIDIA RTX Spark (N1X). The package holds the CUDA engine for ARM. transcribe.cpp has no build for Windows on ARM, so the x64 one, and the small engine as well, run in `speech-worker.exe`, a small x64 program that the build script makes too.
+For computers with NVIDIA RTX Spark (N1X). transcribe.cpp has no build for Windows on ARM, so the x64 one, and the small engine as well, run in `speech-worker.exe`, a small x64 program that the build script makes too.
 
 ```sh
 scripts/get-engines.sh windows-arm64 engines
@@ -60,7 +60,7 @@ To run it without the installer, put the engines into `engine` and `speech` of `
 
 ## NVIDIA cards
 
-The packages hold the Vulkan engine, which is small and runs on cards of every maker. Emree prefers CUDA when the engine folder has it. To build with CUDA, unpack the CUDA files of the same [llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b13368) (`…-cuda-13.5-x64` and `cudart-…`) into one folder and give it to the build script instead. The package then has about 660 MB.
+The packages hold the Vulkan engine, which is small and runs on cards of every maker. On a computer with an NVIDIA card (GTX 16, RTX 20 or newer, driver 580 or newer) the app fetches the CUDA build of the same [llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b13368) by itself after the first model, about 500 to 670 MB, and uses it from then on. Its addresses are in `internal/cuda/builds.go`; a new release of llama.cpp has to be entered there and in `scripts/engines.txt`. `LOCALAI_TRY_CUDA=<empty folder> go test -run TestTheRealFiles ./internal/cuda` fetches the files for this system.
 
 ## While you work
 
@@ -80,7 +80,7 @@ go run ./cmd/localai
 
 ## Releases
 
-A tag such as `v1.2.3` on a commit of `main` starts `.github/workflows/release.yml`. It runs the checks, builds the three packages, tries them, signs the list for updates and publishes the release. Started by hand under "Actions", the same workflow does everything except publish.
+A tag such as `v1.2.3` on a commit of `main` starts `.github/workflows/release.yml`. It runs the checks, builds the packages, tries them, signs the list for updates and publishes the release. Started by hand under "Actions", the same workflow does everything except publish.
 
 It needs these secrets in the environment `release`:
 
