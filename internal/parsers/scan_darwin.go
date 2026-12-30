@@ -53,8 +53,6 @@ func wordsIn(picture []byte) ([]word, error) {
 	if languages == nil || len(picture) == 0 {
 		return nil, &Error{Code: CodeScanned}
 	}
-	runtime.LockOSThread() // a pool belongs to its thread
-	defer runtime.UnlockOSThread()
 	defer pool()()
 	wanted := objc.ID(objc.GetClass("NSMutableArray")).Send(sel("array"))
 	for _, l := range languages {
@@ -95,8 +93,12 @@ func goString(s objc.ID) string {
 	return objc.Send[string](s, sel("UTF8String"))
 }
 
-// pool collects what the system hands out until the returned function is called.
+// pool collects what the system hands out until the returned function is called. A pool belongs to its thread: emptied on another one it ends the program.
 func pool() func() {
+	runtime.LockOSThread()
 	p := objc.ID(objc.GetClass("NSAutoreleasePool")).Send(sel("new"))
-	return func() { p.Send(sel("drain")) }
+	return func() {
+		p.Send(sel("drain"))
+		runtime.UnlockOSThread()
+	}
 }
