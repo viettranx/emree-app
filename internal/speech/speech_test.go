@@ -147,7 +147,13 @@ func TestRealEngine(t *testing.T) {
 	if dir == "" {
 		t.Skip("no engine")
 	}
-	p := Program{Path: os.Args[0], Args: []string{"worker", "real"}}
+	p, err := For(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Args) > 0 {
+		p.Args = []string{"worker", "real"}
+	}
 	bad := filepath.Join(t.TempDir(), "bad.gguf")
 	_ = os.WriteFile(bad, []byte("GGUF nothing here"), 0o600)
 	if _, err := Open(t.Context(), p, Launch{Library: dir, Model: bad}); code(err) != CodeModel {
@@ -221,5 +227,19 @@ func TestSmallEngine(t *testing.T) {
 	}
 	if _, err := e.Hear(t.Context(), silence, Options{Language: "vi", Words: []string{"Emree"}}); err != nil {
 		t.Error("after an error:", err)
+	}
+}
+
+func TestWorkerBesideTheEngineGoesFirst(t *testing.T) {
+	dir := t.TempDir()
+	if p, err := For(dir); err != nil || len(p.Args) != 2 {
+		t.Error("not the app itself:", p, err)
+	}
+	beside := filepath.Join(dir, worker)
+	if err := os.WriteFile(beside, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if p, err := For(dir); err != nil || p.Path != beside || len(p.Args) != 0 {
+		t.Error("the worker was not taken:", p, err)
 	}
 }

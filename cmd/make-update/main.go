@@ -22,7 +22,7 @@ import (
 )
 
 // The ending of the package that the app takes on each system. The disk image for the Mac is only for people.
-var packages = map[string]string{"darwin-arm64": "-mac-arm64.zip", "windows-amd64": "-windows-x64-setup.exe", "linux-amd64": "-ubuntu-amd64.deb"}
+var packages = map[string]string{"darwin-arm64": "-mac-arm64.zip", "windows-amd64": "-windows-x64-setup.exe", "windows-arm64": "-windows-arm64-setup.exe", "linux-amd64": "-ubuntu-amd64.deb"}
 
 func main() {
 	log.SetFlags(0)

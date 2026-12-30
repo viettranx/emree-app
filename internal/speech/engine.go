@@ -34,14 +34,20 @@ type Engine struct {
 	end  context.CancelFunc
 }
 
-// Program is what starts the process: the app itself with "worker speech". Tests replace it.
+// Program is what starts the process: usually the app itself with "worker speech". Tests replace it.
 type Program struct {
 	Path string
 	Args []string
 }
 
-// Self is the app's own program.
-func Self() (Program, error) {
+// worker lies next to the engine where the engine is made for another processor than the app: a process cannot load such a library.
+const worker = "speech-worker.exe"
+
+// For returns the program for the engine in a folder: the worker that lies there, or else the app itself.
+func For(library string) (Program, error) {
+	if info, err := os.Stat(filepath.Join(library, worker)); err == nil && info.Mode().IsRegular() {
+		return Program{Path: filepath.Join(library, worker)}, nil
+	}
 	self, err := os.Executable()
 	return Program{Path: self, Args: []string{"worker", "speech"}}, err
 }

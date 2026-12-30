@@ -7,6 +7,7 @@ import (
 	"errors"
 	"path"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"time"
 
@@ -26,11 +27,21 @@ const least = 14<<16 | 44
 
 const tick = 200 * time.Millisecond
 
-// installer is that of version 14.52, which Microsoft signed.
-var installer = fetch.File{
-	Address: "https://download.visualstudio.microsoft.com/download/pr/c5d455ba-0384-409f-a5c4-c8faba4b0205/7ACA0477C32519E54D888102ECF02495C8C05F83D61858A73BF75958DDC29835/VC_redist.x64.exe",
-	Size:    18863152,
-	SHA256:  "7aca0477c32519e54d888102ecf02495c8c05f83d61858a73bf75958ddc29835",
+// installerFor returns that of version 14.52, which Microsoft signed. The one for ARM brings libraries that x64 programs can use too.
+func installerFor(arch string) fetch.File {
+	const from = "https://download.visualstudio.microsoft.com/download/pr/c5d455ba-0384-409f-a5c4-c8faba4b0205/"
+	if arch == "arm64" {
+		return fetch.File{
+			Address: from + "D7396DB95BE3A5F0BC93E02BD915C856081DD5FED9F231A7065F26C57F60ADAC/VC_redist.arm64.exe",
+			Size:    11967216,
+			SHA256:  "d7396db95be3a5f0bc93e02bd915c856081dd5fed9f231a7065f26c57f60adac",
+		}
+	}
+	return fetch.File{
+		Address: from + "7ACA0477C32519E54D888102ECF02495C8C05F83D61858A73BF75958DDC29835/VC_redist.x64.exe",
+		Size:    18863152,
+		SHA256:  "7aca0477c32519e54d888102ecf02495c8c05f83d61858a73bf75958ddc29835",
+	}
 }
 
 // State is where the installation is.
@@ -69,7 +80,7 @@ type Tool struct {
 }
 
 func New(store *storage.Store, net fetch.Getter) *Tool {
-	return &Tool{store: store, net: net, file: installer, have: installed, run: install}
+	return &Tool{store: store, net: net, file: installerFor(runtime.GOARCH), have: installed, run: install}
 }
 
 // Missing says whether the engines cannot run because of the libraries.
@@ -82,7 +93,7 @@ func (t *Tool) Status() Status {
 	return Status{Missing: missing, State: t.state, Size: t.file.Size, Done: t.done}
 }
 
-const program = "engines/vcruntime/vc_redist.x64.exe"
+const program = "engines/vcruntime/vc_redist.exe"
 
 // Fetch gets the installer. It returns false when there is nothing to do or it is under way already. seen is called a few times a second.
 func (t *Tool) Fetch(ctx context.Context, seen func(Status)) (bool, error) {

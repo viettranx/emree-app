@@ -13,6 +13,7 @@ Emree is made for people who want to get office work done with AI and do not wan
 |---|---|---|
 | macOS | Apple silicon, macOS 13.3 or later | [DMG](https://github.com/viettranx/emree-app/releases/latest/download/emree-local-ai-mac-arm64.dmg) |
 | Windows | Windows 10 or 11, 64-bit | [Installer](https://github.com/viettranx/emree-app/releases/latest/download/emree-local-ai-windows-x64-setup.exe) |
+| Windows on ARM | NVIDIA RTX Spark, Windows 11 | [Installer](https://github.com/viettranx/emree-app/releases/latest/download/emree-local-ai-windows-arm64-setup.exe) |
 | Ubuntu | 24.04 or later, 64-bit | [DEB](https://github.com/viettranx/emree-app/releases/latest/download/emree-local-ai-ubuntu-amd64.deb) |
 
 Or with one command:
