@@ -166,7 +166,10 @@ func (k *Kit) part(ctx context.Context, root *os.Root, at layout, f catalogue.Fi
 		return unpack.Tar(ctx, root, in, at.python, left)
 	case "library":
 		return unpack.Zip(ctx, root, in, f.Size, left, func(name string) string {
-			if base := path.Base(name); strings.HasPrefix(base, "libcublas") || strings.HasPrefix(base, "cublas") && strings.HasSuffix(base, ".dll") || base == "License.txt" {
+			switch base := path.Base(name); {
+			case base == "License.txt", base == "LICENSE": // newer packages call it so
+				return path.Join(at.library, "License.txt")
+			case strings.HasPrefix(base, "libcublas"), strings.HasPrefix(base, "cublas") && strings.HasSuffix(base, ".dll"):
 				return path.Join(at.library, base)
 			}
 			return ""

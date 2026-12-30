@@ -164,8 +164,14 @@ jobs:
           Run $setup '/S'
           & "$app\engine\llama-server.exe" --version
           if ($LASTEXITCODE -ne 0) { throw 'the engine does not start' }
-          python -c 'import ctypes, sys; assert ctypes.CDLL(sys.argv[1]).ear_version() == 1' "$app\speech\ear.dll"
-          if ($LASTEXITCODE -ne 0) { throw 'the small speech engine does not load' }
+          # Both speech engines have to load. Then they complain about the model, which is not there. On ARM they do so in a worker of their own.
+          $worker = "$app\speech\speech-worker.exe"
+          $program, $arguments = if (Test-Path $worker) { $worker, @() } else { "$app\Emree - Local AI.exe", @('worker', 'speech') }
+          foreach ($model in 'none.gguf', 'none.tzf.gz') {
+            $answer = @{ load = @{ library = "$app\speech"; model = "$app\$model"; cpu = $true } } | ConvertTo-Json -Compress | & $program @arguments
+            if ($answer -notmatch '"error":"model"') { throw "the speech engine for $model does not load: $answer" }
+          }
+          if ((Test-Path "$app\engine\cublas64_13.dll") -and -not (Get-ChildItem $app -Recurse -Filter NVIDIA-CUDA-LICENSE.txt)) { throw 'the licence of CUDA is missing' }
           Set-Content "$app\left-over.txt" x
           Run $setup '/S', '/UPDATE'
           if (Test-Path "$app\left-over.txt") { throw 'the old version was not replaced' }

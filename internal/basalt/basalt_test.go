@@ -154,7 +154,7 @@ func TestKitForWindows(t *testing.T) {
 	}{
 		"engine.zip":    {"engine", wheel(map[string]string{"top/bin/basalt.exe": "program", "top/serve/server.py": "server"})},
 		"python.tar.gz": {"python", tarball(t, map[string]string{"python.exe": "python", "Lib/site-packages/README": "x"}, "")},
-		"cublas.whl":    {"library", wheel(map[string]string{"nvidia/cu13/bin/arm64/cublas64_13.dll": "blas", "nvidia/cu13/bin/arm64/nvblas64_13.dll": "not needed"})},
+		"cublas.whl":    {"library", wheel(map[string]string{"nvidia/cu13/bin/arm64/cublas64_13.dll": "blas", "nvidia/cu13/bin/arm64/nvblas64_13.dll": "not needed", "nvidia_cublas.dist-info/licenses/LICENSE": "terms"})},
 		"numpy.whl":     {"package", wheel(map[string]string{"numpy/__init__.py": "np"})},
 	} {
 		pack.Files = append(pack.Files, catalogue.File{Name: name, Part: part.kind, Size: int64(len(part.data))})
@@ -167,7 +167,7 @@ func TestKitForWindows(t *testing.T) {
 	if err != nil || filepath.Base(got) != "basalt.exe" {
 		t.Fatal(got, err)
 	}
-	for name, want := range map[string]string{"bin/basalt.exe": "program", "serve/server.py": "server", ".venv/Scripts/python.exe": "python", "bin/cublas64_13.dll": "blas", "bin/nvblas64_13.dll": "",
+	for name, want := range map[string]string{"bin/basalt.exe": "program", "serve/server.py": "server", ".venv/Scripts/python.exe": "python", "bin/cublas64_13.dll": "blas", "bin/nvblas64_13.dll": "", "bin/License.txt": "terms",
 		".venv/Scripts/Lib/site-packages/numpy/__init__.py": "np"} {
 		if text, _ := os.ReadFile(filepath.Join(st.Dir, "engines", "basalt", "basalt-2", name)); string(text) != want {
 			t.Errorf("%s: %q", name, text)

@@ -80,7 +80,7 @@ These licences cover the drawings only. The marks are trademarks of their owners
 
 | What | From | Licence |
 |---|---|---|
-| CUDA runtime 13 and cuBLAS (`cudart64_13.dll`, `cublas64_13.dll`, `cublasLt64_13.dll`) | the `cudart` archive of llama.cpp's release, listed in `scripts/engines.txt` | NVIDIA CUDA EULA. The archive holds no licence text, so it must be added before a release |
+| CUDA runtime 13 and cuBLAS (`cudart64_13.dll`, `cublas64_13.dll`, `cublasLt64_13.dll`) | the `cudart` archive of llama.cpp's release, listed in `scripts/engines.txt` | NVIDIA CUDA EULA. All three are in its list of files that may be passed on (Attachment A). The archive holds no licence text, so `scripts/windows/NVIDIA-CUDA-LICENSE.txt` goes into the package; it is the one in NVIDIA's package `nvidia-cublas` 13.11.0.59 on PyPI |
 
 ## Fetched when the person asks for it, not shipped
 
