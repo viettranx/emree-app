@@ -2451,7 +2451,6 @@
         "translate",
         "vision"
       ],
-      "starter": true,
       "files": [
         {
           "name": "Qwen4-35B-A3B-NVFP4.basalt",
@@ -2494,7 +2493,7 @@
         "paid_licence_ref": null
       },
       "min_engine": "1.2.0",
-      "status": "provisional",
+      "status": "listed",
       "unverified": [],
       "engine": "basalt-0.11.0-windows-arm64"
     },

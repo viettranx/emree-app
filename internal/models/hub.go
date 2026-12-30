@@ -266,14 +266,18 @@ func (h *Hub) choose(ctx context.Context, p hardware.Profile, role llm.Role, fil
 			return md, nil
 		}
 	}
-	if id := h.ownFirst(p, role, func(md *catalogue.Model) bool { return files[md.ID] != "" }); id != "" {
-		return list.Find(id), nil
-	}
-	var have []fit.Model
+	var have, listed []fit.Model
 	for i := range list.Models {
 		if md := &list.Models[i]; files[md.ID] != "" && serves(md, role) {
+			if md.Status == catalogue.Listed {
+				listed = append(listed, figures(*md))
+				continue
+			}
 			have = append(have, figures(*md))
 		}
+	}
+	if len(have) == 0 { // what is never recommended is only taken by itself when there is nothing else
+		have = listed
 	}
 	res, ok := h.rules.Choose(whole(p), have, fit.Ask{})
 	if !ok {

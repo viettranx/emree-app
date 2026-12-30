@@ -60,8 +60,9 @@ type Model struct {
 	OwnEngine bool `json:"own_engine"`
 	Broken    bool `json:"broken"`
 	// Voice marks the small model for speaking in the chat, Hears the one that does it right now. Nobody chooses it by hand.
-	Voice bool `json:"voice"`
-	Hears bool `json:"hears"`
+	Voice  bool `json:"voice"`
+	Hears  bool `json:"hears"`
+	Listed bool `json:"listed"` // can be chosen, never recommended
 	// BestFor lists the roles for which this is our suggestion on this machine, UsedFor those it would serve right now.
 	BestFor   []string            `json:"best_for"`
 	UsedFor   []string            `json:"used_for"`
@@ -98,7 +99,7 @@ func (h *Hub) View(ctx context.Context) (View, error) {
 		v := Model{
 			ID: md.ID, Family: md.Family, Name: md.NameVI, Quant: md.Quant, Tier: md.Quality.Tier, Label: lang.T(md.Quality.LabelVI),
 			Size: md.Size(), Starter: md.Starter, Installed: installed, Measured: md.Quality.Gate == "passed", Offered: md.Downloadable(),
-			OwnEngine: md.Engine != "", Voice: md.Memory.Processor && serves(md, llm.Speech), Broken: h.isBroken(md.ID),
+			OwnEngine: md.Engine != "", Voice: md.Memory.Processor && serves(md, llm.Speech), Broken: h.isBroken(md.ID), Listed: md.Status == catalogue.Listed,
 			Roles: []string{}, BestFor: []string{}, UsedFor: []string{}, ChosenFor: []string{},
 			Fit: h.rules.AutoContext(m, figures(*md), fit.Ask{Measured: runs}),
 		}
@@ -117,7 +118,7 @@ func (h *Hub) View(ctx context.Context) (View, error) {
 		out.Models = append(out.Models, v)
 	}
 	for _, r := range Roles {
-		mark(out.Models, h.suggest(p, r), func(v *Model) { v.BestFor = append(v.BestFor, string(r)) })
+		mark(out.Models, h.best(m, r), func(v *Model) { v.BestFor = append(v.BestFor, string(r)) })
 		if md, err := h.choose(ctx, p, r, files); err == nil {
 			mark(out.Models, md.ID, func(v *Model) { v.UsedFor = append(v.UsedFor, string(r)) })
 		}
@@ -140,40 +141,13 @@ func mark(list []Model, id string, set func(*Model)) {
 	}
 }
 
-// suggest says what to fetch for a role.
-func (h *Hub) suggest(p hardware.Profile, role llm.Role) string {
-	if id := h.ownFirst(p, role, func(md *catalogue.Model) bool { return md.Starter && md.Downloadable() }); id != "" {
-		return id
-	}
-	return h.best(whole(p), role)
-}
-
-// best takes the usual engine: among the starters if the role has any that run here, and there among the models our tests passed,
+// best suggests what to fetch for a role: among the starters if it has any that run here, and there among the models our tests passed,
 // or among all that can be fetched while none has.
 func (h *Hub) best(m fit.Machine, role llm.Role) string {
 	if id := h.bestOf(m, role, true); id != "" {
 		return id
 	}
 	return h.bestOf(m, role, false)
-}
-
-// ownFirst returns the best model with an engine of its own, of those that may be taken, on a machine where that engine goes before the usual one:
-// on ARM with a Blackwell card, where Basalt was measured to be the faster one for the same model. Elsewhere it is only an offer.
-func (h *Hub) ownFirst(p hardware.Profile, role llm.Role, may func(md *catalogue.Model) bool) string {
-	if p.Arch != "arm64" {
-		return ""
-	}
-	var own []fit.Model
-	list := h.o.List()
-	for i := range list.Models {
-		if md := &list.Models[i]; md.Engine != "" && serves(md, role) && may(md) && !h.isBroken(md.ID) && h.suits(p, md) {
-			own = append(own, figures(*md))
-		}
-	}
-	if res, ok := h.rules.Choose(whole(p), own, fit.Ask{}); ok && res.Status == fit.Ready {
-		return res.Model
-	}
-	return ""
 }
 
 func (h *Hub) bestOf(m fit.Machine, role llm.Role, starters bool) string {
@@ -200,7 +174,7 @@ func (h *Hub) bestOf(m fit.Machine, role llm.Role, starters bool) string {
 
 // Reads says whether the words in pictures can be read on this machine, with a model that is installed or can be fetched.
 func (h *Hub) Reads(ctx context.Context) bool {
-	return h.o.SystemReads || h.Chosen(ctx, llm.Read) != "" || h.suggest(h.known(ctx), llm.Read) != ""
+	return h.o.SystemReads || h.Chosen(ctx, llm.Read) != "" || h.best(whole(h.known(ctx)), llm.Read) != ""
 }
 
 // Shared says whether chat and translation use the same installed model, so that no swap is needed between them.
