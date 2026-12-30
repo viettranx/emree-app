@@ -42,13 +42,13 @@ export function modelsView({ machine = 'mac', usable = 10.7 * GiB, slow = false,
   const models = catalogue.models
     .filter(({ engine }) => !engine || fast)
     .filter(({ roles }) => roles.some((role) => ROLES.includes(role)))
-    .map(({ id, family, name_vi, quant, quality, roles, files, unverified = [], starter = false, engine }) => {
+    .map(({ id, family, name_vi, quant, quality, roles, files, memory, unverified = [], starter = false, engine }) => {
       const size = [...(packs[engine] ?? []), ...files].reduce((sum, file) => sum + (file.size ?? 0), 0);
       const mine = roles.filter((role) => ROLES.includes(role));
       return {
-        id, family, name: name_vi, quant, tier: quality.tier, label: quality.label_vi, size, roles: mine, own_engine: !!engine, broken: false,
+        id, family, name: name_vi, quant, tier: quality.tier, label: quality.label_vi, size, roles: mine, own_engine: !!engine, broken: false, voice: !!memory.processor, hears: false,
         starter, installed: false, measured: false, offered: !(mine.includes('speech') && unverified.length), best_for: best.includes(id) ? mine : [], used_for: [], chosen_for: [],
-        fit: fitOf(id, size + 1.1 * GiB, usable, slow ? 'slow' : 'ready'), download: null, ...changes[id],
+        fit: memory.processor ? fitOf(id, memory.peak_gib * GiB, 8 * GiB, 'ready') : fitOf(id, size + 1.1 * GiB, usable, slow ? 'slow' : 'ready'), download: null, ...changes[id],
       };
     });
   return { machine: MACHINES[machine], engine_ready: true, models, ...view };

@@ -121,6 +121,8 @@ func told(err error) error {
 			return flow.Fail("no_memory")
 		case speech.CodeSound:
 			return flow.Fail("sound_unreadable")
+		case speech.CodeLanguage:
+			return flow.Fail("sound_language")
 		case speech.CodeMissing:
 			return flow.Fail("no_engine")
 		}

@@ -302,6 +302,29 @@ func TestTheLightestSpeechModelHearsForTheChat(t *testing.T) {
 	}
 }
 
+func TestTheSmallModelForTheProcessorHearsForTheChat(t *testing.T) {
+	tiny := entry("tiny", "speech", 1, 0.5)
+	tiny.Memory.Processor = true
+	ears := entry("ears", "chat", 1, 2)
+	ears.Roles = append(ears.Roles, "audio")
+	w := mac(t, ears, tiny, entry("best", "speech", 2, 3))
+	w.install("ears", "tiny", "best")
+	if l, err := w.Ear(t.Context()); l.Model != "tiny" || !l.CPU || err != nil {
+		t.Error("the chat", l, err)
+	}
+	if l, err := w.Listener(t.Context()); l.Model != "best" || err != nil {
+		t.Error("recordings", l, err)
+	}
+	w = mac(t, tiny, entry("best", "speech", 2, 3))
+	w.install("tiny", "best")
+	w.o.Probe = func(context.Context) hardware.Profile {
+		return hardware.Profile{RAM: hardware.Memory{Total: 16 * gib, Free: 10 * gib}}
+	}
+	if l, err := w.Listener(t.Context()); l.Model != "tiny" || err != nil {
+		t.Error("recordings without a card", l, err)
+	}
+}
+
 func TestTheTableOfAModelStaysOnTheDisk(t *testing.T) {
 	big := entry("big", "chat", 3, 6)
 	big.Files = append(big.Files, entry("rows", "chat", 1, 1).Files...)

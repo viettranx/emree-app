@@ -1,4 +1,4 @@
-import { Check, Gem, HardDrive, Hourglass, Lock, Scale, Star, Zap } from 'lucide-react';
+import { Check, Gem, HardDrive, Hourglass, Lock, Mic, Scale, Star, Zap } from 'lucide-react';
 import { Status } from '../../api/localai/internal/fit';
 import type { Model } from '../../api/localai/internal/models';
 import { Pill } from '../../components/pill';
@@ -47,10 +47,12 @@ export function FamilyCard({ levels, role, suggested = false }: { levels: Model[
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <Pill icon={TIERS[model.tier] ?? Scale} tip={model.measured ? undefined : t('models.not_measured')}>{model.label}</Pill>
             <Pill icon={HardDrive}>{formatBytes(model.size)}</Pill>
+            {model.voice && model.hears && <Pill icon={Mic} tone="ready">{t('models.used_hear')}</Pill>}
             {used ? <Pill icon={Check} tone="ready">{t(`models.used_${role}`)}</Pill> : installed && <Pill icon={Check}>{t('models.installed')}</Pill>}
             {!locked && !installed && !model.offered && <Pill icon={Hourglass} tone="info">{t('fit.checking')}</Pill>}
             {need && <Pill icon={Lock} tone="locked">{need}</Pill>}
           </div>
+          {model.voice && <p className="mt-2 text-caption text-text-secondary">{t('models.voice_text')}</p>}
           {locked && !need && <p className="mt-2 text-caption text-text-secondary">{fit.reasons.map(tellReason).join(' ')}</p>}
         </div>
         <FitIcon model={model} />

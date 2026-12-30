@@ -101,7 +101,7 @@ var known = []struct {
 	{llm.ErrNoEngine, "no_engine", "Phiên bản này chưa chạy được mô hình AI."},
 	{llm.ErrNoModel, "no_model", "Trên máy chưa có mô hình nào để làm việc này. Bạn hãy tải một mô hình trước nhé."},
 	{llm.ErrNoLook, "no_look", "Trên máy chưa có mô hình nào xem được ảnh. Bạn hãy tải một mô hình Gemma ở trang Mô hình nhé."},
-	{llm.ErrNoEar, "no_ear", "Mô hình trên máy chưa nghe được giọng nói. Bạn hãy tải Whisper Large v3 Turbo ở trang Mô hình nhé."},
+	{llm.ErrNoEar, "no_ear", "Mô hình trên máy chưa nghe được giọng nói. Bạn hãy tải TinyASR ở trang Mô hình nhé, chỉ 76 MB thôi."},
 	{dictate.ErrSound, "sound_unusable", "App không nhận được âm thanh từ micro. Bạn thử thu lại giúp nhé."},
 	{llm.ErrNoMemory, "no_memory", "Máy đang không đủ bộ nhớ trống. Bạn hãy đóng bớt chương trình khác rồi thử lại."},
 	{llm.ErrEngine, "engine", "Mô hình bị lỗi giữa chừng. Bạn thử lại giúp nhé."},

@@ -47,7 +47,7 @@
   "Phiên bản này chưa chạy được mô hình AI.": "This version can't run AI models yet.",
   "Trên máy chưa có mô hình nào để làm việc này. Bạn hãy tải một mô hình trước nhé.": "There is no model on your computer for this task yet. Download one first.",
   "Trên máy chưa có mô hình nào xem được ảnh. Bạn hãy tải một mô hình Gemma ở trang Mô hình nhé.": "There is no model on your computer that can look at pictures yet. Download a Gemma model on the Models page.",
-  "Mô hình trên máy chưa nghe được giọng nói. Bạn hãy tải Whisper Large v3 Turbo ở trang Mô hình nhé.": "The models on your computer can't understand speech yet. Download Whisper Large v3 Turbo on the Models page.",
+  "Mô hình trên máy chưa nghe được giọng nói. Bạn hãy tải TinyASR ở trang Mô hình nhé, chỉ 76 MB thôi.": "The models on your computer can't understand speech yet. Download TinyASR on the Models page. It is only 76 MB.",
   "App không nhận được âm thanh từ micro. Bạn thử thu lại giúp nhé.": "The app isn't getting any sound from the microphone. Try recording again.",
   "Máy đang không đủ bộ nhớ trống. Bạn hãy đóng bớt chương trình khác rồi thử lại.": "Your computer doesn't have enough free memory. Close some other programs and try again.",
   "Mô hình bị lỗi giữa chừng. Bạn thử lại giúp nhé.": "The model ran into a problem partway through. Try again.",

@@ -80,6 +80,7 @@
   "Không lấy được mục «{field}».": "“{field}” couldn't be extracted.",
   "Mô hình chưa dịch được nội dung này.": "The model couldn't translate this text.",
   "Không có chữ nào để làm việc.": "There is no text to work with.",
+  "Mô hình chép lời đang dùng không nghe được ngôn ngữ này. Bạn chọn Whisper ở trang Mô hình rồi chạy lại nhé.": "The speech model in use doesn't understand this language. Choose Whisper on the Models page, then run it again.",
   "App không đọc được tiếng trong tệp này. Tệp có thể bị hỏng, không có tiếng hoặc thuộc loại app chưa hỗ trợ.": "The app can't read the sound in this file. The file may be damaged, have no sound, or be a type the app doesn't support yet.",
   "Tệp này dài quá, app chỉ nhận tối đa 8 giờ.": "This file is too long. The app accepts recordings of up to 8 hours.",
   "Không nghe thấy ai nói trong tệp này.": "Nobody can be heard speaking in this file.",

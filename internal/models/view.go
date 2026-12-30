@@ -59,6 +59,9 @@ type Model struct {
 	// OwnEngine is set when the model brings a faster engine for this card. Broken means that engine did not run, so the model is not used.
 	OwnEngine bool `json:"own_engine"`
 	Broken    bool `json:"broken"`
+	// Voice marks the small model for speaking in the chat, Hears the one that does it right now. Nobody chooses it by hand.
+	Voice bool `json:"voice"`
+	Hears bool `json:"hears"`
 	// BestFor lists the roles for which this is our suggestion on this machine, UsedFor those it would serve right now.
 	BestFor   []string            `json:"best_for"`
 	UsedFor   []string            `json:"used_for"`
@@ -95,7 +98,7 @@ func (h *Hub) View(ctx context.Context) (View, error) {
 		v := Model{
 			ID: md.ID, Family: md.Family, Name: md.NameVI, Quant: md.Quant, Tier: md.Quality.Tier, Label: lang.T(md.Quality.LabelVI),
 			Size: md.Size(), Starter: md.Starter, Installed: installed, Measured: md.Quality.Gate == "passed", Offered: md.Downloadable(),
-			OwnEngine: md.Engine != "", Broken: h.isBroken(md.ID),
+			OwnEngine: md.Engine != "", Voice: md.Memory.Processor && serves(md, llm.Speech), Broken: h.isBroken(md.ID),
 			Roles: []string{}, BestFor: []string{}, UsedFor: []string{}, ChosenFor: []string{},
 			Fit: h.rules.AutoContext(m, figures(*md), fit.Ask{Measured: runs}),
 		}
@@ -118,6 +121,9 @@ func (h *Hub) View(ctx context.Context) (View, error) {
 		if md, err := h.choose(ctx, p, r, files); err == nil {
 			mark(out.Models, md.ID, func(v *Model) { v.UsedFor = append(v.UsedFor, string(r)) })
 		}
+	}
+	if md, err := h.choose(ctx, p, llm.Hear, files); err == nil {
+		mark(out.Models, md.ID, func(v *Model) { v.Hears = true })
 	}
 	return out, nil
 }

@@ -10,6 +10,7 @@ const MAKERS: [start: string, logo: BrandName, maker?: TextKey][] = [
   ['gemma', 'gemma', 'maker.gemma'],
   ['hy-mt', 'hunyuan', 'maker.hunyuan'],
   ['whisper', 'openai', 'maker.whisper'],
+  ['tinyasr', 'telegram', 'maker.tinyasr'],
   ['nemotron', 'nvidia'],
   ['paddleocr', 'paddlepaddle', 'maker.paddle'],
   ['z-image', 'alibaba'],

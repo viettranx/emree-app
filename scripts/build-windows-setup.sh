@@ -10,7 +10,7 @@ setup="$(full "$(dirname "$4")")/$(basename "$4")"
 brand="$here/../internal/brand"
 field() { sed -n "s/.*\"$1\": *\"\([^\"]*\)\".*/\1/p" "$brand/brand.json"; }
 name=$(field name)
-[ -f "$app/$name.exe" ] && [ -f "$engine/llama-server.exe" ] && [ -f "$speech/transcribe.dll" ] || { echo "the app or an engine is missing" >&2; exit 1; }
+[ -f "$app/$name.exe" ] && [ -f "$engine/llama-server.exe" ] && [ -f "$speech/transcribe.dll" ] && [ -f "$speech/ear.dll" ] || { echo "the app or an engine is missing" >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/engine" "$work/speech" "$work/licences"
@@ -22,6 +22,7 @@ rm -f "$work/engine/ggml-rpc.dll" "$work/speech/ggml-rpc.dll"
 for f in "$work"/engine/llama-*-impl.dll; do [ "${f##*/}" = llama-server-impl.dll ] || rm "$f"; done # of the other tools
 cp "$here/windows/llama.cpp-LICENSE.txt" "$here/../docs/licences.md" "$work/licences/"
 [ ! -f "$engine/LICENSE-LLVM-OpenMP" ] || cp "$engine/LICENSE-LLVM-OpenMP" "$work/licences/LLVM-OpenMP-LICENSE.txt"
+cp "$here/../native/tinyasr/LICENSE" "$work/licences/TinyASR-LICENSE.txt"
 cp "$here/../LICENSE" "$work/licences/LICENSE.txt"
 cp "$here/../NOTICE" "$work/licences/NOTICE.txt"
 cat "$speech/licenses/LICENSE" "$speech/licenses/ggml/LICENSE" "$speech"/licenses/src/third_party/*/LICENSE > "$work/licences/transcribe.cpp-LICENSE.txt"

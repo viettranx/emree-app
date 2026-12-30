@@ -65,7 +65,7 @@ func Hear(ctx context.Context, source llm.Source, sound []byte) (string, error) 
 	return words(got.Text), nil
 }
 
-// written asks a speech model. The language is left to the model, because the person may speak another one.
+// written asks a speech model. The language is left to the model, which only gets a hint, because the person may speak another one.
 // It listens twice, once with silence in front, and keeps the longer text: now and then such a model skips the first words, or takes all of them for the end of a video, and it seldom does so both times.
 func written(ctx context.Context, ear transcribe.Hearer, sound []byte) (string, error) {
 	if _, loudest := Measure(sound); loudest == 0 {
@@ -75,7 +75,7 @@ func written(ctx context.Context, ear transcribe.Hearer, sound []byte) (string, 
 	copy(padded[tail:], sound)
 	best := ""
 	for _, from := range []int{tail, 0} {
-		got, err := ear.Hear(ctx, padded[from:], speech.Options{})
+		got, err := ear.Hear(ctx, padded[from:], speech.Options{Likely: transcribe.Likely()})
 		if err != nil {
 			return "", err
 		}

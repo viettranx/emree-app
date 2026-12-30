@@ -42,6 +42,14 @@ beforeEach(() => {
   }) as never);
 });
 
+test('the small model for speaking says what it is good at, and when it listens', async () => {
+  view(model('Nhỏ', { roles: ['speech'], voice: true, hears: true }), model('Lớn', { roles: ['speech'] }));
+  await show();
+  expect(card('Nhỏ').getByText('Đang nghe bạn nói trong khung chat')).toBeTruthy();
+  expect(card('Nhỏ').getByText(/hợp nhất khi bạn nói/)).toBeTruthy();
+  expect(card('Lớn').queryByText(/khung chat/)).toBeNull();
+});
+
 test('progress changes only the card of its own model, and the end loads the list again', async () => {
   view(model('Một', { best_for: ['chat'] }), model('Hai'));
   await show();

@@ -83,6 +83,7 @@ type Model struct {
 	ContextMax   int   // tokens; zero means no limit is known
 	Fixed        bool  // not a language model: it has no window, and nothing is known of its speed
 	CardOnly     bool  // never runs on the processor
+	Small        bool  // made for the processor and fast there
 	// A model made of experts uses few of them for each token, so those of some layers can stay in main memory next to a card that is too small for all.
 	ExpertLayers int
 	ExpertSize   int64 // bytes the card is spared for each such layer

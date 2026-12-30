@@ -184,6 +184,7 @@ var messages = map[string]string{
 	"text_empty":      "Không có chữ nào để làm việc.",
 
 	// recordings
+	"sound_language":   "Mô hình chép lời đang dùng không nghe được ngôn ngữ này. Bạn chọn Whisper ở trang Mô hình rồi chạy lại nhé.",
 	"sound_unreadable": "App không đọc được tiếng trong tệp này. Tệp có thể bị hỏng, không có tiếng hoặc thuộc loại app chưa hỗ trợ.",
 	"sound_no_decoder": "Máy chưa đọc được loại tệp này. App cần tải thêm FFmpeg, chỉ tải một lần.",
 	"sound_too_long":   "Tệp này dài quá, app chỉ nhận tối đa 8 giờ.",

@@ -112,6 +112,8 @@ type Memory struct {
 	// Models made of experts can keep those of some layers in main memory. ExpertGiB is what the card is spared for each of the ExpertLayers.
 	ExpertLayers int     `json:"expert_layers,omitempty"`
 	ExpertGiB    float64 `json:"expert_gib,omitempty"`
+	// Processor is set for a small model that is made for the processor and fast there. It never goes to the card.
+	Processor bool `json:"processor,omitempty"`
 	// Basis says where the figures come from: measured by us, published by others or calculated.
 	Basis string `json:"basis,omitempty"`
 }

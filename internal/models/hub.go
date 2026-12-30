@@ -222,6 +222,14 @@ func (h *Hub) window(m fit.Machine, md catalogue.Model, level string, ask fit.As
 func (h *Hub) choose(ctx context.Context, p hardware.Profile, role llm.Role, files map[string]string) (*catalogue.Model, error) {
 	list := h.o.List()
 	files = h.runnable(p, files)
+	if role == llm.Hear {
+		// A small speech model answers at once, needs no room on the card and leaves the model of the chat alone.
+		if i := slices.IndexFunc(list.Models, func(o catalogue.Model) bool {
+			return o.Memory.Processor && files[o.ID] != "" && serves(&o, llm.Speech)
+		}); i >= 0 {
+			return &list.Models[i], nil
+		}
+	}
 	if role == llm.Look || role == llm.Hear {
 		// The model of the chat goes first, so that a picture does not change who answers.
 		md, err := h.choose(ctx, p, llm.Chat, files)
@@ -503,6 +511,7 @@ func figures(md catalogue.Model) fit.Model {
 			out.Vision += f.Size
 		}
 	}
+	out.Small = md.Memory.Processor
 	out.CardOnly = serves(&md, llm.Read) || md.Engine != ""
 	if md.Engine != "" {
 		out.Precision = 1 // where it runs it goes before the other levels of the same model
@@ -553,7 +562,11 @@ func (h *Hub) listener(ctx context.Context, role llm.Role) (Listener, error) {
 	if res.Status == fit.Locked {
 		return Listener{}, llm.ErrNoMemory
 	}
-	return Listener{Model: md.ID, File: files[md.ID], Need: res.Need, CPU: res.On == fit.OnCPU}, nil
+	need := res.Need
+	if m := whole(p); md.Memory.Processor && !m.Unified && m.Device.Total > 0 {
+		need = 0 // the other models are on the card, and this one is not
+	}
+	return Listener{Model: md.ID, File: files[md.ID], Need: need, CPU: res.On == fit.OnCPU}, nil
 }
 
 // Beside reports whether the model for a role fits into the memory next to something that needs so many bytes.

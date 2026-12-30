@@ -23,8 +23,9 @@ var imports = map[string][]string{
 
 // Who may open files by path. try-engine and make-update are tools for developers and not part of the app.
 // platform reads the package of an update that the app fetched and checked, to hand it to the desktop library.
+// speech unpacks the files of a model, in the process of the engine, which has no database and no network.
 // pdf only opens what the printing program left in a folder that pdf made for it.
-var openers = []string{"cmd/try-engine", "cmd/make-update", "internal/platform", "internal/downloads", "internal/files", "internal/storage", "internal/logging", "internal/pdf"}
+var openers = []string{"cmd/try-engine", "cmd/make-update", "internal/platform", "internal/downloads", "internal/files", "internal/storage", "internal/logging", "internal/pdf", "internal/speech"}
 var opening = []string{"Open", "OpenFile", "Create", "CreateTemp", "ReadFile", "WriteFile", "OpenRoot", "OpenInRoot", "Remove", "RemoveAll", "Rename", "DirFS", "CopyFS", "ReadDir", "Symlink", "Link", "Truncate"}
 
 func problems(name, dir string, src any) ([]string, error) {

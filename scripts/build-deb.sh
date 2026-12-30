@@ -53,11 +53,13 @@ if [ -n "$1" ]; then
   install -m 644 "$1/LICENSE" "$doc/llama.cpp-LICENSE.txt"
 fi
 if [ -n "$2" ]; then
+  [ -f "$2/libear.so" ] || { echo "no libear.so in $2: run scripts/build-ear.sh first" >&2; exit 1; }
   mkdir -p "$app/speech"
   cp -P "$2"/*.so* "$app/speech/"
   # The part for CUDA asks for CUDA 12, which no package here brings, and it is 264 MB. Vulkan does the work on every card.
   rm -f "$app"/speech/libggml-rpc.so* "$app"/speech/libggml-cuda.so*
   find "$2/licenses" -type f | sort | while read -r f; do echo "== ${f#"$2/licenses/"}"; cat "$f"; echo; done > "$doc/transcribe.cpp-LICENSE.txt"
+  install -m 644 native/tinyasr/LICENSE "$doc/TinyASR-LICENSE.txt"
   [ -s "$doc/transcribe.cpp-LICENSE.txt" ] || { echo "no licences in $2" >&2; exit 1; }
 fi
 
@@ -67,7 +69,7 @@ mkdir -p "$work/debian"
 printf 'Source: %s\n\nPackage: %s\nArchitecture: any\n' "$package" "$package" > "$work/debian/control"
 set -- "$app/localai"
 [ ! -d "$app/engine" ] || set -- "$@" "$app/engine/llama-server" "$app"/engine/libllama-*.so "$app"/engine/libggml-cpu*.so
-[ ! -d "$app/speech" ] || set -- "$@" "$app/speech/libtranscribe.so" "$app"/speech/libggml-*.so
+[ ! -d "$app/speech" ] || set -- "$@" "$app/speech/libtranscribe.so" "$app/speech/libear.so" "$app"/speech/libggml-*.so
 depends=$(cd "$work" && dpkg-shlibdeps -O --ignore-missing-info -l"$app/engine" -l"$app/speech" "$@" 2>"$work/shlibdeps.log" | sed -n 's/^shlibs:Depends=//p') || { cat "$work/shlibdeps.log" >&2; exit 1; }
 [ -n "$depends" ] || { cat "$work/shlibdeps.log" >&2; echo "the needed libraries are not known" >&2; exit 1; }
 cat > "$root/DEBIAN/control" <<C

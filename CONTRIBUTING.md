@@ -26,6 +26,7 @@ Set `LOCALAI_DATA_DIR` to an empty folder to try things without touching your ow
 | `cmd/localai` | The start of the app |
 | `internal/api` | The services that the page calls |
 | `internal/engines`, `scheduler`, `llm` | Starting engines, one heavy job at a time, talking to a model |
+| `internal/speech`, `native` | Speech to text: the process around it, and the small engine in Rust |
 | `internal/agent` | The tools of an assistant and their permissions |
 | `internal/flow`, `workflows` | The workflow engine, its steps and the ready-made workflows |
 | `internal/report` | Reports: matching columns, calculating, drawing |

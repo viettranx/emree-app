@@ -63,14 +63,14 @@ func TestAcceptance(t *testing.T) {
 	web, auto := &server{files: map[string][]byte{}}, true
 	o := Options{DB: st.DB, Net: web, Keys: []ed25519.PublicKey{other, public}, AppVersion: app, Source: "https://list.test/catalogue.json", AutoCheck: func() bool { return auto }}
 	c, err := Open(t.Context(), o)
-	if err != nil || c.List().Serial != 5 {
+	if err != nil || c.List().Serial != 6 {
 		t.Fatal(c, err)
 	}
 	take := func(data, sig []byte) (bool, error) {
 		return c.Import(t.Context(), bytes.NewReader(data), bytes.NewReader(sig))
 	}
 
-	good := edit(t, serial(6))
+	good := edit(t, serial(7))
 	if _, err := take(good, Sign(stranger, good)); !errors.Is(err, ErrSignature) {
 		t.Error("another key:", err)
 	}
@@ -82,7 +82,7 @@ func TestAcceptance(t *testing.T) {
 	if _, err := take(newer, Sign(private, newer)); !errors.Is(err, ErrAppTooOld) {
 		t.Error("newer app needed:", err)
 	}
-	if c.List().Serial != 5 {
+	if c.List().Serial != 6 {
 		t.Fatal("a refused list is in use")
 	}
 
@@ -91,25 +91,25 @@ func TestAcceptance(t *testing.T) {
 	if _, err := c.Refresh(t.Context(), WithUpdateCheck); !errors.Is(err, ErrNotAllowed) || web.asked != 0 {
 		t.Error("the automatic check is off:", err, web.asked)
 	}
-	if changed, err := c.Refresh(t.Context(), ByPerson); err != nil || !changed || c.List().Serial != 6 {
+	if changed, err := c.Refresh(t.Context(), ByPerson); err != nil || !changed || c.List().Serial != 7 {
 		t.Fatal("good list:", changed, err)
 	}
 	if changed, err := take(good, Sign(private, good)); err != nil || changed {
 		t.Error("same list again:", changed, err)
 	}
-	old := edit(t, serial(5))
+	old := edit(t, serial(6))
 	if _, err := take(old, Sign(private, old)); !errors.Is(err, ErrOlder) {
 		t.Error("older list:", err)
 	}
 
-	if c, err = Open(t.Context(), o); err != nil || c.List().Serial != 6 {
+	if c, err = Open(t.Context(), o); err != nil || c.List().Serial != 7 {
 		t.Fatal("after opening again:", err)
 	}
 	// A damaged copy falls back to the built-in list, but an older one is still refused.
 	if _, err := st.DB.Exec(`UPDATE catalogue_state SET list = x'00'`); err != nil {
 		t.Fatal(err)
 	}
-	if c, err = Open(t.Context(), o); err != nil || c.List().Serial != 5 {
+	if c, err = Open(t.Context(), o); err != nil || c.List().Serial != 6 {
 		t.Fatal("damaged copy:", err)
 	}
 	if _, err := take(old, Sign(private, old)); !errors.Is(err, ErrOlder) {
@@ -121,7 +121,7 @@ func TestAcceptance(t *testing.T) {
 
 	// Without keys nothing from outside is trusted or even asked for.
 	o.Keys, web.asked = nil, 0
-	if c, err = Open(t.Context(), o); err != nil || c.List().Serial != 5 {
+	if c, err = Open(t.Context(), o); err != nil || c.List().Serial != 6 {
 		t.Fatal("no keys:", err)
 	}
 	if _, err := c.Refresh(t.Context(), ByPerson); !errors.Is(err, ErrNoKeys) || web.asked != 0 {
@@ -160,7 +160,7 @@ func TestStrictFormat(t *testing.T) {
 			t.Errorf("%s gave %v", name, err)
 		}
 	}
-	for v, ok := range map[string]bool{"0.1.1": true, "0.1.1-beta.1": false, "0.1.0": false, "1.0.0-rc1": true, "x": false} {
+	for v, ok := range map[string]bool{"0.1.4": true, "0.1.4-beta.1": false, "0.1.3": false, "1.0.0-rc1": true, "x": false} {
 		if _, err := Parse(bundled.List, v); (err == nil) != ok {
 			t.Errorf("app %s gave %v", v, err)
 		}

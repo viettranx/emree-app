@@ -51,6 +51,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: { path: engines, key: "engines-mac-${{ hashFiles('scripts/engines.txt') }}" }
       - run: scripts/get-engines.sh mac engines
+      - run: scripts/build-ear.sh mac engines/speech
       - run: scripts/build-mac.sh out "$PWD/engines/engine" "$PWD/engines/speech"
       - name: Sign, ask Apple, pack
         env:
@@ -81,6 +82,7 @@ jobs:
           app=$(echo try/*.app)
           spctl --assess --type execute "$app"
           "$app/Contents/MacOS/engine/llama-server" --version
+          python3 -c 'import ctypes, sys; assert ctypes.CDLL(sys.argv[1]).ear_version() == 1' "$app/Contents/MacOS/speech/libear.dylib"
           [ "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$VERSION" ]
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: mac, path: packages/*, if-no-files-found: error, compression-level: 0, retention-days: 7 }
@@ -99,11 +101,13 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: { path: engines, key: "engines-linux-${{ hashFiles('scripts/engines.txt') }}" }
       - run: scripts/get-engines.sh linux engines
+      - run: scripts/build-ear.sh linux engines/speech
       - run: scripts/build-deb.sh packages "$PWD/engines/engine" "$PWD/engines/speech"
       - name: Try the package
         run: |
           sudo apt-get install -yq --no-install-recommends ./packages/*.deb
           /usr/lib/emree-local-ai/engine/llama-server --version
+          python3 -c 'import ctypes, sys; assert ctypes.CDLL(sys.argv[1]).ear_version() == 1' /usr/lib/emree-local-ai/speech/libear.so
           [ "$(dpkg-query -W -f '${Version}' emree-local-ai)" = "$VERSION" ]
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: ubuntu, path: packages/*.deb, if-no-files-found: error, compression-level: 0, retention-days: 7 }
@@ -119,10 +123,11 @@ jobs:
         with: { persist-credentials: false }
       - uses: ./.github/actions/tools
         with: { builds: scripts/build-windows.sh }
-      - run: sudo apt-get install -yq --no-install-recommends nsis
+      - run: sudo apt-get install -yq --no-install-recommends nsis gcc-mingw-w64-x86-64
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: { path: engines, key: "engines-windows-${{ hashFiles('scripts/engines.txt') }}" }
       - run: scripts/get-engines.sh windows engines
+      - run: scripts/build-ear.sh windows engines/speech
       - run: scripts/build-windows.sh out
       - run: scripts/build-windows-setup.sh out/LocalAI-windows engines/engine engines/speech packages/emree-local-ai-windows-x64-setup.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -148,6 +153,8 @@ jobs:
           Run $setup '/S'
           & "$app\engine\llama-server.exe" --version
           if ($LASTEXITCODE -ne 0) { throw 'the engine does not start' }
+          python -c 'import ctypes, sys; assert ctypes.CDLL(sys.argv[1]).ear_version() == 1' "$app\speech\ear.dll"
+          if ($LASTEXITCODE -ne 0) { throw 'the small speech engine does not load' }
           Set-Content "$app\left-over.txt" x
           Run $setup '/S', '/UPDATE'
           if (Test-Path "$app\left-over.txt") { throw 'the old version was not replaced' }

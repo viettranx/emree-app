@@ -1,0 +1,15 @@
+[package]
+name = "tinyasr"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[features]
+default = ["std"]
+std = []
+
+# The code is kept as it was published. Its C interface is left out, and what only that used is not a mistake.
+[lints.rust]
+unexpected_cfgs = "allow"
+dead_code = "allow"

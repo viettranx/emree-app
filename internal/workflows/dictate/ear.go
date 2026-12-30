@@ -158,7 +158,7 @@ func (h heard) Generate(context.Context, llm.Request, func(llm.Piece)) (llm.Answ
 
 func (h heard) Hear(ctx context.Context, sound []byte, o speech.Options) (speech.Heard, error) {
 	got, err := h.m.Hear(ctx, sound, o)
-	if bad := (*speech.Error)(nil); err != nil && !(errors.As(err, &bad) && bad.Code == speech.CodeSound) {
+	if bad := (*speech.Error)(nil); err != nil && !(errors.As(err, &bad) && (bad.Code == speech.CodeSound || bad.Code == speech.CodeLanguage)) {
 		h.e.mu.Lock()
 		h.e.lost = h.e.lost || h.e.engine == h.m
 		h.e.mu.Unlock()

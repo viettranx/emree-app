@@ -1,6 +1,6 @@
 # Building Emree
 
-You need Go in the version of `go.mod`, Node 22 or newer and pnpm (`corepack enable` brings it). The engines are not in git: `scripts/get-engines.sh <mac|windows|linux> <folder>` fetches the versions named in `scripts/engines.txt` and checks them.
+You need Go in the version of `go.mod`, Node 22 or newer and pnpm (`corepack enable` brings it). The engines are not in git: `scripts/get-engines.sh <mac|windows|linux> <folder>` fetches the versions named in `scripts/engines.txt` and checks them. The small speech engine is in `native/` and needs a current [Rust](https://rustup.rs): `scripts/build-ear.sh <mac|windows|linux> <speech folder>` builds it. For Windows it also needs MinGW-w64 (`apt install gcc-mingw-w64-x86-64`, `brew install mingw-w64`).
 
 `VERSION=1.2.3` before a build command sets the version. Without it the app calls itself a trial build and never looks for updates.
 
@@ -10,6 +10,7 @@ Apple silicon and the command line tools of Xcode (`xcode-select --install`).
 
 ```sh
 scripts/get-engines.sh mac engines
+scripts/build-ear.sh mac engines/speech
 scripts/build-mac.sh out "$PWD/engines/engine" "$PWD/engines/speech"
 open "out/Emree - Local AI.app"
 ```
@@ -21,6 +22,7 @@ open "out/Emree - Local AI.app"
 ```sh
 sudo apt install build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
 scripts/get-engines.sh linux engines
+scripts/build-ear.sh linux engines/speech
 scripts/build-deb.sh out "$PWD/engines/engine" "$PWD/engines/speech"
 sudo apt install ./out/emree-local-ai-ubuntu-amd64.deb
 ```
@@ -36,6 +38,7 @@ The program is built without a C compiler, on any system. The installer needs [N
 
 ```sh
 scripts/get-engines.sh windows engines
+scripts/build-ear.sh windows engines/speech
 scripts/build-windows.sh out
 VERSION=1.2.3 scripts/build-windows-setup.sh out/LocalAI-windows engines/engine engines/speech out/setup.exe
 ```
@@ -58,7 +61,7 @@ go run ./cmd/localai
 |---|---|
 | `LOCALAI_DATA_DIR` | Uses this folder for chats, settings and models |
 | `LOCALAI_ENGINE` | Full path of a `llama-server` |
-| `LOCALAI_SPEECH_ENGINE` | Folder with the library of transcribe.cpp |
+| `LOCALAI_SPEECH_ENGINE` | Folder with the libraries of transcribe.cpp and `native/ear` |
 
 `go run ./cmd/try-engine -engine <llama-server> -model <file.gguf> -id <id from the catalogue>` loads a model, prints its speed and asks it a few questions, without the window.
 

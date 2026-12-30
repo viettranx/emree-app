@@ -43,11 +43,13 @@ if [ -n "${2:-}" ]; then
   find "$engine" -type f -exec codesign --force --sign - {} +
 fi
 if [ -n "${3:-}" ]; then
+  [ -f "$3/libear.dylib" ] || { echo "no libear.dylib in $3: run scripts/build-ear.sh first" >&2; exit 1; }
   speech="$app/Contents/MacOS/speech"
   rm -rf "$speech"
   mkdir -p "$speech"
   cp "$3"/*.dylib "$speech/"
   cat "$3/licenses/LICENSE" "$3/licenses/ggml/LICENSE" "$3"/licenses/src/third_party/*/LICENSE > "$app/Contents/Resources/transcribe.cpp-LICENSE.txt"
+  cp native/tinyasr/LICENSE "$app/Contents/Resources/TinyASR-LICENSE.txt"
   find "$speech" -type f -exec codesign --force --sign - {} +
 fi
 codesign --force --sign - "$app"

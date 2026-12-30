@@ -131,7 +131,7 @@ func (r Rules) judge(out *Result, m Machine, md Model, ask Ask, measured bool) {
 		out.because(OutputSlow, map[string]float64{"tokens_per_s": out.OutputTPS, "comfort": ask.Comfort})
 	}
 	// A processor is taken to be slow until a real run shows that it is fast enough for the job.
-	if out.On == OnCPU && (!measured || ask.Comfort == 0) {
+	if out.On == OnCPU && !md.Small && (!measured || ask.Comfort == 0) {
 		out.Status = Slow
 		out.because(RunsOnCPU, nil)
 	}
@@ -143,6 +143,9 @@ func (r Rules) judge(out *Result, m Machine, md Model, ask Ask, measured bool) {
 // place decides which memory holds the model. It does not look at what is free now:
 // a card that is only busy stays the right place, and the person is told how much is missing.
 func (r Rules) place(m Machine, md Model, ask Ask) Place {
+	if md.Small {
+		return OnCPU
+	}
 	if m.Unified || md.CardOnly {
 		return OnGPU
 	}

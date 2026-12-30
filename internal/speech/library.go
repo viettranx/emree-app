@@ -224,7 +224,7 @@ func (e *ear) hear(sound []byte, o Options) (*Heard, error) {
 	case statusTooShort:
 		return &Heard{}, nil
 	case statusLanguage:
-		return nil, &Error{CodeSound}
+		return nil, &Error{CodeLanguage}
 	default:
 		return nil, failure(s, CodeFailed)
 	}

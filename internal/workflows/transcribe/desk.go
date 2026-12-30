@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"localai/internal/lang"
 	"localai/internal/llm"
 	"localai/internal/media"
 	"localai/internal/speech"
@@ -314,7 +315,7 @@ func (d *Desk) write(ctx context.Context, id string) error {
 		return err
 	}
 	return Run(ctx, model, sound, Options{
-		Options: speech.Options{Language: it.Language, Words: it.Words},
+		Options: speech.Options{Language: it.Language, Likely: Likely(), Words: it.Words},
 		From:    time.Duration(it.DoneMS) * time.Millisecond,
 		OnProgress: d.paced(ctx, func(p Progress) error {
 			if err := d.keep(ctx, id, p); err != nil {
@@ -374,6 +375,14 @@ func (d *Desk) finish(id string, err error) {
 	d.o.Emit("transcript.changed", Changed{id})
 }
 
+// Likely is what a person probably speaks when nobody said so. Those who use the app in English may speak anything.
+func Likely() string {
+	if lang.IsEnglish() {
+		return ""
+	}
+	return lang.Vietnamese
+}
+
 // reason is the code that the page explains.
 func reason(err error) string {
 	var failed *speech.Error
@@ -391,6 +400,9 @@ func reason(err error) string {
 	case errors.As(err, &failed):
 		if failed.Code == speech.CodeMemory {
 			return "no_memory"
+		}
+		if failed.Code == speech.CodeLanguage {
+			return "language"
 		}
 		return "engine"
 	}

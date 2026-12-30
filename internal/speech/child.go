@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"strings"
 	"sync/atomic"
 )
 
@@ -21,7 +22,7 @@ func RunChild(stdin io.Reader, stdout io.Writer) error {
 		_ = to.CloseWithError(err)
 	}()
 	in, out := bufio.NewReaderSize(from, maxHead), json.NewEncoder(stdout)
-	var e *ear
+	var e listener
 	for {
 		line, err := readLine(in, maxHead)
 		if errors.Is(err, io.EOF) {
@@ -37,11 +38,8 @@ func RunChild(stdin io.Reader, stdout io.Writer) error {
 		var a reply
 		switch {
 		case q.Load != nil && e == nil:
-			var l *library
 			working.Store(true)
-			if l, err = openLibrary(q.Load.Library); err == nil {
-				e, a.Device, err = l.load(*q.Load)
-			}
+			e, a.Device, err = loadModel(*q.Load)
 			working.Store(false)
 		case q.Load == nil && e != nil:
 			sound := make([]byte, q.Sound)
@@ -65,4 +63,29 @@ func RunChild(stdin io.Reader, stdout io.Writer) error {
 			return err
 		}
 	}
+}
+
+// listener is a loaded model of either engine.
+type listener interface {
+	hear(sound []byte, o Options) (*Heard, error)
+}
+
+// loadModel loads a model with the engine its file belongs to.
+func loadModel(q load) (listener, string, error) {
+	if strings.HasSuffix(q.Model, tinySuffix) {
+		e, device, err := loadTiny(q)
+		if err != nil {
+			return nil, "", err // not e: a nil ear in an interface is not nil
+		}
+		return e, device, nil
+	}
+	l, err := openLibrary(q.Library)
+	if err != nil {
+		return nil, "", err
+	}
+	e, device, err := l.load(q)
+	if err != nil {
+		return nil, "", err
+	}
+	return e, device, nil
 }

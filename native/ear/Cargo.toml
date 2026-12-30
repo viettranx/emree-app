@@ -1,0 +1,20 @@
+[package]
+name = "ear"
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "TinyASR as a shared library for the app: a few C functions over the Rust crate."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tinyasr = { path = "../tinyasr" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

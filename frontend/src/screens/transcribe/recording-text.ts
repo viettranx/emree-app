@@ -14,7 +14,7 @@ export function formatPlace(ms: number): string {
 export const splitWords = (text: string) => text.split(/[,;\n]/).map((word) => word.trim()).filter(Boolean);
 
 /** Why it stopped: reason() in internal/workflows/transcribe/desk.go. */
-const REASONS: Record<string, TextKey> = { sound_gone: 'transcript.why_gone', disk_full: 'transcript.why_disk', engine: 'transcript.why_engine' };
+const REASONS: Record<string, TextKey> = { sound_gone: 'transcript.why_gone', disk_full: 'transcript.why_disk', engine: 'transcript.why_engine', language: 'transcript.why_language' };
 export const tellWhy = (code: string) => t(REASONS[code] ?? 'transcript.why_other');
 
 const DOUBTS: Partial<Record<Doubt, TextKey>> = {

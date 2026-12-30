@@ -28,14 +28,15 @@ type Error struct{ Code string }
 func (e *Error) Error() string { return "speech engine: " + e.Code }
 
 const (
-	CodeMissing = "engine_missing" // the library is not there or is another version
-	CodeModel   = "model"          // the model cannot be read
-	CodeMemory  = "memory"
-	CodeDevice  = "device" // the graphics device refused
-	CodeSound   = "sound"
-	CodeCrashed = "crashed"
-	CodeTime    = "time"
-	CodeFailed  = "failed"
+	CodeMissing  = "engine_missing" // the library is not there or is another version
+	CodeModel    = "model"          // the model cannot be read
+	CodeMemory   = "memory"
+	CodeDevice   = "device" // the graphics device refused
+	CodeSound    = "sound"
+	CodeLanguage = "language" // the model does not know the language
+	CodeCrashed  = "crashed"
+	CodeTime     = "time"
+	CodeFailed   = "failed"
 )
 
 // ErrClosed means the engine was closed or lost before the question.
@@ -62,6 +63,7 @@ type Heard struct {
 // Options say how to listen.
 type Options struct {
 	Language string   `json:"language,omitempty"` // such as "vi"; empty lets the model find out
+	Likely   string   `json:"likely,omitempty"`   // what it probably is, for a model that is not sure
 	Words    []string `json:"words,omitempty"`    // names and terms that may come up
 }
 
