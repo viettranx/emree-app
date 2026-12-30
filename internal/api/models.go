@@ -121,6 +121,10 @@ func (c *Core) openModels(ctx context.Context) error {
 			Idle:    func() time.Duration { return time.Duration(c.settings.Int("engine.idle_unload_minutes")) * time.Minute },
 			OnState: func(s engines.State) {
 				c.models.Engine(s)
+				if s.Phase == engines.Failed && s.Reason != "memory" && c.cuda.Path() != "" && !c.models.OwnEngine(s.Model) {
+					c.cuda.Refuse() // the next question goes to the engine in the package
+					c.log.Fail("engine.cuda_refused")
+				}
 				c.emit("engine.state", EngineState{s.Model, string(s.Phase), s.Window, s.Wanted, s.CPUOnly, s.Reduced, s.Reason})
 			},
 			OnSpeed: c.models.Speed,
