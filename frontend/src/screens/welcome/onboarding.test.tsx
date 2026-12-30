@@ -172,6 +172,13 @@ test('the faster engine is an offer, and takes the place of the usual form only 
   expect(ModelsService.Download).toHaveBeenCalledWith('Lớn Basalt');
 });
 
+test('a faster engine that is never recommended is not offered at the first start', async () => {
+  const usual = model('Lớn', 15e9, { family: 'big', ...best });
+  await machineStep({ gpu: 'NVIDIA RTX Spark N1X', vendor: 'nvidia' }, true, [usual, model('Lớn Basalt', 19e9, { family: 'big', own_engine: true, starter: false, listed: true })]);
+  expect(await screen.findByText('Máy đã có đủ những gì app cần')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Dùng Basalt' })).toBeNull();
+});
+
 test('Qwen4 is shown beside the suggested Gemma where it runs, at one level, and not at all where it does not', () => {
   const gemma = model('g26', 15e9, { family: 'gemma-4-26b', ...best });
   const heavy = model('g31', 19e9, { family: 'gemma-4-31b' });

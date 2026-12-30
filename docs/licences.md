@@ -76,12 +76,18 @@ Every row needs its copyright and licence text in the app's licence page and in 
 
 These licences cover the drawings only. The marks are trademarks of their owners; they only name whose model or graphics card it is.
 
+## Shipped only in the package for Windows on ARM
+
+| What | From | Licence |
+|---|---|---|
+| CUDA runtime 13 and cuBLAS (`cudart64_13.dll`, `cublas64_13.dll`, `cublasLt64_13.dll`) | the `cudart` archive of llama.cpp's release, listed in `scripts/engines.txt` | NVIDIA CUDA EULA. The archive holds no licence text, so it must be added before a release |
+
 ## Fetched when the person asks for it, not shipped
 
 | What | From | Licence |
 |---|---|---|
 | Basalt 0.11.0 | its releases on GitHub | MIT; third parties in `THIRD_PARTY_LICENSES` of the archive |
-| cuBLAS 13.1.1.3 | NVIDIA's package on PyPI | NVIDIA CUDA EULA. The two libraries are in its list of files that may be passed on (Attachment A); the app still takes them from NVIDIA and keeps `License.txt` beside them |
+| cuBLAS 13.1.1.3 (13.11.0.59 on Windows on ARM) | NVIDIA's package on PyPI | NVIDIA CUDA EULA. The two libraries are in its list of files that may be passed on (Attachment A); the app still takes them from NVIDIA and keeps `License.txt` beside them |
 | Python 3.13.18 | python-build-standalone on GitHub | PSF-2.0, with parts under other permissive licences: the texts have not been collected here |
 | Python packages for Basalt's server | PyPI, listed in `catalogue/catalogue.json` | As declared by each package: the texts have not been collected here |
 | ComfyUI 0.47.0 | its source on GitHub, fetched with the outfit models and run as a program of its own | GPL-3.0 |
@@ -92,7 +98,7 @@ These licences cover the drawings only. The marks are trademarks of their owners
 | Z-Image Turbo | Hugging Face, addresses in `catalogue/catalogue.json` | Apache-2.0 |
 | VieNeu-TTS v3 Turbo with its preset voices, its sound codec and `sea-g2p` | Hugging Face and PyPI, addresses in `catalogue/catalogue.json` | Apache-2.0 |
 | Python, ONNX Runtime, NumPy and tokenizers for VieNeu-TTS | python-build-standalone and PyPI, listed in `catalogue/catalogue.json` | PSF-2.0, MIT, BSD-3-Clause, Apache-2.0: the texts have not been collected here |
-| Visual C++ Redistributable 14.52 (x64) | Microsoft's own download server, only on Windows without it, started as Microsoft's installer | Microsoft Software License Terms: the text has not been collected here |
+| Visual C++ Redistributable 14.52 (x64, or ARM64 on Windows on ARM) | Microsoft's own download server, only on Windows without it, started as Microsoft's installer | Microsoft Software License Terms: the text has not been collected here |
 
 ## Used from the system, not shipped
 

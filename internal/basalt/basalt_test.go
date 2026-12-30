@@ -139,3 +139,38 @@ func TestKit(t *testing.T) {
 		t.Error("it wrote outside")
 	}
 }
+
+func TestKitForWindows(t *testing.T) {
+	st, err := storage.Open(t.Context(), t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	from := t.TempDir()
+	pack := &catalogue.Engine{ID: "basalt-2", Requires: catalogue.Requires{OS: "windows", Arch: "arm64"}}
+	for name, part := range map[string]struct {
+		kind string
+		data []byte
+	}{
+		"engine.zip":    {"engine", wheel(map[string]string{"top/bin/basalt.exe": "program", "top/serve/server.py": "server"})},
+		"python.tar.gz": {"python", tarball(t, map[string]string{"python.exe": "python", "Lib/site-packages/README": "x"}, "")},
+		"cublas.whl":    {"library", wheel(map[string]string{"nvidia/cu13/bin/arm64/cublas64_13.dll": "blas", "nvidia/cu13/bin/arm64/nvblas64_13.dll": "not needed"})},
+		"numpy.whl":     {"package", wheel(map[string]string{"numpy/__init__.py": "np"})},
+	} {
+		pack.Files = append(pack.Files, catalogue.File{Name: name, Part: part.kind, Size: int64(len(part.data))})
+		if err := os.WriteFile(filepath.Join(from, name), part.data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	kit := New(st, func(_ context.Context, _, file string) (*os.File, error) { return os.Open(filepath.Join(from, file)) }, func(context.Context, string) error { return nil })
+	got, err := kit.Binary(t.Context(), pack, "m")
+	if err != nil || filepath.Base(got) != "basalt.exe" {
+		t.Fatal(got, err)
+	}
+	for name, want := range map[string]string{"bin/basalt.exe": "program", "serve/server.py": "server", ".venv/Scripts/python.exe": "python", "bin/cublas64_13.dll": "blas", "bin/nvblas64_13.dll": "",
+		".venv/Scripts/Lib/site-packages/numpy/__init__.py": "np"} {
+		if text, _ := os.ReadFile(filepath.Join(st.Dir, "engines", "basalt", "basalt-2", name)); string(text) != want {
+			t.Errorf("%s: %q", name, text)
+		}
+	}
+}

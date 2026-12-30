@@ -22,6 +22,7 @@ import (
 const (
 	basaltTooLong = "request exceeds the context window"
 	doctorTime    = time.Minute
+	keyOption     = "--api-key-file"
 )
 
 // ErrUnfit means that Basalt says it cannot run on this machine.
@@ -32,7 +33,7 @@ func basaltArguments(l Launch, s step, addr netip.AddrPort, name string) []strin
 		"serve", l.File,
 		"--host", addr.Addr().String(), "--port", strconv.Itoa(int(addr.Port())),
 		"--alias", name,
-		"--api-key-file", "/dev/stdin", // other people on the machine can read a command line
+		keyOption, keyFile(name), // other people on the machine can read a command line
 		"--health-loading", "503", // otherwise it calls itself ready before the model is loaded
 		"--max-context", strconv.Itoa(s.window),
 		"--max-running", "1",
@@ -51,8 +52,8 @@ func basaltArguments(l Launch, s step, addr netip.AddrPort, name string) []strin
 // basaltEnvironment gives Basalt the libraries that came with it and a home of its own, so that what it writes goes when it is removed.
 func basaltEnvironment(binary, key string) []string {
 	top := filepath.Dir(filepath.Dir(binary))
-	env := append(without("BASALT_", "PYTHON", "VIRTUAL_ENV", "DYLD_", "LD_", "HOME=", "XDG_", inputKey),
-		"HOME="+filepath.Join(top, "home"), "LD_LIBRARY_PATH="+filepath.Join(top, "lib"), "PYTHONNOUSERSITE=1")
+	env := append(without("BASALT_", "PYTHON", "VIRTUAL_ENV", "DYLD_", "LD_", "HOME=", "USERPROFILE=", "XDG_", inputKey),
+		"HOME="+filepath.Join(top, "home"), "USERPROFILE="+filepath.Join(top, "home"), "LD_LIBRARY_PATH="+filepath.Join(top, "lib"), "PYTHONNOUSERSITE=1")
 	if key != "" {
 		env = append(env, inputKey+"="+key)
 	}

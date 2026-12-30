@@ -115,6 +115,124 @@
       "licence": "Basalt: MIT. cuBLAS: NVIDIA CUDA EULA, fetched from NVIDIA's own package and never shipped with the app. Python: PSF-2.0. Packages: BSD-3-Clause, 0BSD, Zlib, MIT, MIT-CMU, MPL-2.0, Apache-2.0, CNRI-Python."
     },
     {
+      "id": "basalt-0.11.0-windows-arm64",
+      "version": "0.11.0",
+      "kind": "basalt",
+      "files": [
+        {
+          "name": "basalt-v0.11.0-windows-arm64.zip",
+          "part": "engine",
+          "url": "https://github.com/jesdga95/basalt/releases/download/v0.11.0/basalt-v0.11.0-windows-arm64.zip",
+          "revision": "14a54d72362ff3c92d15acc19fd3054cf20bc3b6",
+          "size": 104911489,
+          "sha256": "ea50cdd760b3433482ca5d22a0e5e05864d06523fc2e59cc18e4d6fd2f894dfc"
+        },
+        {
+          "name": "cpython-3.13.18-20261215-windows-arm64.tar.gz",
+          "part": "python",
+          "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "revision": "20261215",
+          "size": 21409127,
+          "sha256": "5c4f730b340221d5513ca9f6490d85e987b7ea295287534bd03a5b4712e0b6db"
+        },
+        {
+          "name": "nvidia_cublas-13.11.0.59.whl",
+          "part": "library",
+          "url": "https://files.pythonhosted.org/packages/e6/1c/758b2fd238664ca03d642641fd3da125a9353887df6dad58bb89d887019c/nvidia_cublas-13.11.0.59-py3-none-win_arm64.whl",
+          "revision": "nvidia_cublas-13.11.0.59",
+          "size": 220949031,
+          "sha256": "8ad000cdd61a781e3af1a3ec4d3521dc1815728f0fecbe8d29d4e34b629fba9f"
+        },
+        {
+          "name": "numpy-2.5.3.whl",
+          "part": "package",
+          "url": "https://files.pythonhosted.org/packages/80/b1/7dc825ca94c12acebbce4c37caa5e198695eb31424bc579679f32b1bb49d/numpy-2.5.3-cp313-cp313-win_arm64.whl",
+          "revision": "numpy-2.5.3",
+          "size": 10482343,
+          "sha256": "8e4dd766076855b5ff7ea52fa5f07ce26286726e0f8bff446b7739d02e6ea204"
+        },
+        {
+          "name": "jinja2-3.1.6.whl",
+          "part": "package",
+          "url": "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl",
+          "revision": "jinja2-3.1.6",
+          "size": 134899,
+          "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67"
+        },
+        {
+          "name": "markupsafe-3.0.3.whl",
+          "part": "package",
+          "url": "https://files.pythonhosted.org/packages/f0/3a/fa34a0f7cfef23cf9500d68cb7c32dd64ffd58a12b09225fb03dd37d5b80/markupsafe-3.0.3-cp313-cp313-win_arm64.whl",
+          "revision": "markupsafe-3.0.3",
+          "size": 13911,
+          "sha256": "7e68f88e5b8799aa49c85cd116c932a1ac15caaa3f5db09087854d218359e485"
+        },
+        {
+          "name": "regex-2026.9.10.whl",
+          "part": "package",
+          "url": "https://files.pythonhosted.org/packages/c1/28/f5a25f6f65501675977fda35d9f61abb1468c4b87c0f73e536d8b21a60b8/regex-2026.9.10-cp313-cp313-win_arm64.whl",
+          "revision": "regex-2026.9.10",
+          "size": 277436,
+          "sha256": "3bdeed3318a8eb2bbadc9c56347e0ff651639e934a47e168d05a3b12929fd0e7"
+        },
+        {
+          "name": "pyyaml-6.0.3.whl",
+          "part": "package",
+          "url": "https://files.pythonhosted.org/packages/73/e8/2bdf3ca2090f68bb3d75b44da7bbc71843b19c9f2b9cb9b0f4ab7a5a4329/pyyaml-6.0.3-cp313-cp313-win_arm64.whl",
+          "revision": "pyyaml-6.0.3",
+          "size": 140246,
+          "sha256": "5498cd1645aa724a7c71c8f378eb29ebe23da2fc0d7a08071d89469bf1d2defb"
+        },
+        {
+          "name": "tqdm-4.70.1.whl",
+          "part": "package",
+          "url": "https://files.pythonhosted.org/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl",
+          "revision": "tqdm-4.70.1",
+          "size": 80199,
+          "sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73"
+        },
+        {
+          "name": "pillow-13.0.0.whl",
+          "part": "package",
+          "url": "https://files.pythonhosted.org/packages/87/7d/8d02eba9f7ecc87f8e90f731e032cc4773802f2a843763afd0c66a535ff4/pillow-13.0.0-cp313-cp313-win_arm64.whl",
+          "revision": "pillow-13.0.0",
+          "size": 2698826,
+          "sha256": "40a266371ece581e5de13b6635ef78d7487824af80561b6ca27694a88c19bc0f"
+        },
+        {
+          "name": "pypdf-7.0.1.whl",
+          "part": "package",
+          "url": "https://files.pythonhosted.org/packages/d5/a9/ae11deef21eaac5113f8c3848da1c42423b7abeca0abc349bfec7abf4c4e/pypdf-7.0.1-py3-none-any.whl",
+          "revision": "pypdf-7.0.1",
+          "size": 416136,
+          "sha256": "6131b764b046282357037309e7ef2a1b7679d4a5c53eed3db2bfbf7c673ddc2b"
+        },
+        {
+          "name": "psutil-7.2.2.whl",
+          "part": "package",
+          "url": "https://files.pythonhosted.org/packages/8c/c7/7bb2e321574b10df20cbde462a94e2b71d05f9bbda251ef27d104668306a/psutil-7.2.2-cp37-abi3-win_arm64.whl",
+          "revision": "psutil-7.2.2",
+          "size": 134617,
+          "sha256": "8c233660f575a5a89e6d4cb65d9f938126312bca76d8fe087b947b3a1aaac9ee"
+        },
+        {
+          "name": "colorama-0.4.6.whl",
+          "part": "package",
+          "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl",
+          "revision": "colorama-0.4.6",
+          "size": 25335,
+          "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
+        }
+      ],
+      "requires": {
+        "os": "windows",
+        "arch": "arm64",
+        "gpu_vendor": "nvidia",
+        "min_driver": "617.67"
+      },
+      "licence": "Basalt: MIT. cuBLAS: NVIDIA CUDA EULA, fetched from NVIDIA's own package and never shipped with the app. Python: PSF-2.0. Packages: BSD-3-Clause, 0BSD, Zlib, MIT, MIT-CMU, MPL-2.0, Apache-2.0, CNRI-Python."
+    },
+    {
       "id": "comfyui-0.47.0-linux-x64",
       "version": "0.47.0",
       "kind": "comfy",
@@ -2322,6 +2440,62 @@
       "status": "provisional",
       "unverified": [],
       "engine": "basalt-0.11.0-linux-x64"
+    },
+    {
+      "id": "qwen4-35b-a3b-basalt-windows-arm64",
+      "name_vi": "Qwen4 35B Basalt",
+      "family": "qwen4-35b-a3b",
+      "quant": "NVFP4",
+      "roles": [
+        "chat",
+        "translate",
+        "vision"
+      ],
+      "files": [
+        {
+          "name": "Qwen4-35B-A3B-NVFP4.basalt",
+          "part": "main",
+          "url": "https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/resolve/e986e975935d96b01f491dd9f9bf4ca9dce112d5/Qwen4-35B-A3B-NVFP4.basalt",
+          "revision": "e986e975935d96b01f491dd9f9bf4ca9dce112d5",
+          "size": 34384266513,
+          "sha256": "09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0"
+        }
+      ],
+      "memory": {
+        "file_gib": 32.02,
+        "device_gib": 27.1,
+        "kv_gib_per_16k": 0.4,
+        "work_gib": 0.7,
+        "basis": "measured"
+      },
+      "context": {
+        "default": 16384,
+        "max": 262144
+      },
+      "quality": {
+        "tier": 3,
+        "label_vi": "Chất lượng cao",
+        "gate": "not_run",
+        "gate_run": ""
+      },
+      "licence": {
+        "spdx": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "read_from": "huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/blob/e986e975935d96b01f491dd9f9bf4ca9dce112d5/README.md, field license",
+        "notice_file": "",
+        "commercial_use": true,
+        "territory": "none",
+        "attribution": "notice",
+        "output_terms": "none",
+        "revenue_limit": "none",
+        "checked_by": "automated read of the model card",
+        "checked_on": "2026-12-24",
+        "paid_licence_ref": null
+      },
+      "min_engine": "1.2.0",
+      "status": "listed",
+      "unverified": [],
+      "engine": "basalt-0.11.0-windows-arm64"
     },
     {
       "id": "qwen4-35b-a3b-q4",

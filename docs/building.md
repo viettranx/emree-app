@@ -1,6 +1,6 @@
 # Building Emree
 
-You need Go in the version of `go.mod`, Node 22 or newer and pnpm (`corepack enable` brings it). The engines are not in git: `scripts/get-engines.sh <mac|windows|linux> <folder>` fetches the versions named in `scripts/engines.txt` and checks them. The small speech engine is in `native/` and needs a current [Rust](https://rustup.rs): `scripts/build-ear.sh <mac|windows|linux> <speech folder>` builds it. For Windows it also needs MinGW-w64 (`apt install gcc-mingw-w64-x86-64`, `brew install mingw-w64`).
+You need Go in the version of `go.mod`, Node 22 or newer and pnpm (`corepack enable` brings it). The engines are not in git: `scripts/get-engines.sh <mac|windows|windows-arm64|linux> <folder>` fetches the versions named in `scripts/engines.txt` and checks them. The small speech engine is in `native/` and needs a current [Rust](https://rustup.rs): `scripts/build-ear.sh <mac|windows|linux> <speech folder>` builds it. For Windows it also needs MinGW-w64 (`apt install gcc-mingw-w64-x86-64`, `brew install mingw-w64`).
 
 `VERSION=1.2.3` before a build command sets the version. Without it the app calls itself a trial build and never looks for updates.
 
@@ -44,6 +44,19 @@ VERSION=1.2.3 scripts/build-windows-setup.sh out/LocalAI-windows engines/engine 
 ```
 
 To run it without the installer, put the engines into `out/LocalAI-windows/engine` and `speech`. Windows needs the WebView2 runtime, which Windows 11 has, and the Visual C++ Redistributable (x64), which the app offers to install when it is missing.
+
+### Windows on ARM
+
+For computers with NVIDIA RTX Spark (N1X). The package holds the CUDA engine for ARM. transcribe.cpp has no build for Windows on ARM, so the x64 one, and the small engine as well, run in `speech-worker.exe`, a small x64 program that the build script makes too.
+
+```sh
+scripts/get-engines.sh windows-arm64 engines
+scripts/build-ear.sh windows engines/speech
+ARCH=arm64 scripts/build-windows.sh out
+VERSION=1.2.3 scripts/build-windows-setup.sh out/LocalAI-windows-arm64 engines/engine engines/speech out/setup.exe
+```
+
+To run it without the installer, put the engines into `engine` and `speech` of `out/LocalAI-windows-arm64`, beside `speech-worker.exe`. Reading aloud, pictures and outfits have no pack for Windows on ARM yet.
 
 ## NVIDIA cards
 

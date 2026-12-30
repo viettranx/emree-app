@@ -538,3 +538,38 @@ func TestWhatIsWrongWithADriver(t *testing.T) {
 		}
 	}
 }
+
+func TestAListedModelIsOnlyAChoice(t *testing.T) {
+	usual, fast := entry("usual", "chat", 2, 6), entry("fast", "chat", 3, 6)
+	usual.Starter, fast.Engine, fast.Status = true, "pack", catalogue.Listed
+	w := mac(t, usual, fast)
+	w.list.Engines = []catalogue.Engine{{ID: "pack", Kind: "basalt", Requires: catalogue.Requires{OS: "windows", Arch: "arm64", MinDriver: "617.67"}}}
+	w.o.Basalt = func(context.Context, *catalogue.Engine, string) (string, error) { return "/basalt", nil }
+	w.o.Probe = func(context.Context) hardware.Profile {
+		mem := hardware.Memory{Total: 100 * gib, Free: 90 * gib}
+		return hardware.Profile{OS: hardware.OS{System: "windows"}, Arch: "arm64", RAM: mem, GPU: "g",
+			GPUs: []hardware.GPU{{ID: "g", Vendor: hardware.NVIDIA, Name: "NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)", Driver: "617.67", Kind: hardware.Unified, Memory: mem, Limit: 100 * gib, Engine: []string{"CUDA0"}}}}
+	}
+	w.last = nil
+	v, err := w.View(t.Context())
+	if err != nil || len(v.Models) != 2 {
+		t.Fatal(v.Models, err)
+	}
+	for _, md := range v.Models {
+		if md.Listed != (md.ID == "fast") || md.Listed && len(md.BestFor) > 0 || !md.Listed && len(md.BestFor) == 0 {
+			t.Errorf("%+v", md)
+		}
+	}
+	w.install("fast")
+	if got := w.Chosen(t.Context(), llm.Chat); got != "fast" {
+		t.Errorf("the only one there is not used: %q", got)
+	}
+	w.install("usual")
+	if got := w.Chosen(t.Context(), llm.Chat); got != "usual" {
+		t.Errorf("used by itself: %q", got)
+	}
+	w.settings["models.chat"] = "fast"
+	if got := w.Chosen(t.Context(), llm.Chat); got != "fast" {
+		t.Errorf("not used although it was chosen: %q", got)
+	}
+}

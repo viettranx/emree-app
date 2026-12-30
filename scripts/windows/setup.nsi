@@ -99,7 +99,7 @@ Section
   ClearErrors
   SetOverwrite on
   SetOutPath "$INSTDIR.new"
-  File /r "${SOURCE}/*"
+  File /r "${SOURCE}\*"
   WriteUninstaller "$INSTDIR.new\uninstall.exe"
   ${If} ${Errors}
     Call giveUp

@@ -18,6 +18,7 @@ cp "$app/$name.exe" "$work/"
 # Only the server and its libraries. The part that shares a model over the network stays out: it has a known flaw, and the app does not use it.
 cp "$engine/llama-server.exe" "$engine"/*.dll "$work/engine/"
 cp "$speech"/*.dll "$work/speech/"
+[ ! -f "$app/speech/speech-worker.exe" ] || cp "$app/speech/speech-worker.exe" "$work/speech/" # only on ARM
 rm -f "$work/engine/ggml-rpc.dll" "$work/speech/ggml-rpc.dll"
 for f in "$work"/engine/llama-*-impl.dll; do [ "${f##*/}" = llama-server-impl.dll ] || rm "$f"; done # of the other tools
 cp "$here/windows/llama.cpp-LICENSE.txt" "$here/../docs/licences.md" "$work/licences/"
@@ -26,7 +27,8 @@ cp "$here/../native/tinyasr/LICENSE" "$work/licences/TinyASR-LICENSE.txt"
 cp "$here/../LICENSE" "$work/licences/LICENSE.txt"
 cp "$here/../NOTICE" "$work/licences/NOTICE.txt"
 cat "$speech/licenses/LICENSE" "$speech/licenses/ggml/LICENSE" "$speech"/licenses/src/third_party/*/LICENSE > "$work/licences/transcribe.cpp-LICENSE.txt"
+native() { if command -v cygpath >/dev/null; then cygpath -w "$1"; else echo "$1"; fi; } # on Windows NSIS finds no files behind a slash
 version=${VERSION:?give a version such as 1.2.3}
 makensis -V2 -INPUTCHARSET UTF8 -DNAME="$name" -DID="$(field id)" -DPUBLISHER="$(field publisher)" -DHOME="$(field home)" -DVERSION="$version" \
-  -DSOURCE="$work" -DICON="$(full "$brand")/icon.ico" -DSETUP="$setup" "$here/windows/setup.nsi"
+  -DSOURCE="$(native "$work")" -DICON="$(native "$(full "$brand")/icon.ico")" -DSETUP="$(native "$setup")" "$(native "$here/windows/setup.nsi")"
 echo "$setup"

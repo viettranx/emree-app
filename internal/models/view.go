@@ -60,8 +60,9 @@ type Model struct {
 	OwnEngine bool `json:"own_engine"`
 	Broken    bool `json:"broken"`
 	// Voice marks the small model for speaking in the chat, Hears the one that does it right now. Nobody chooses it by hand.
-	Voice bool `json:"voice"`
-	Hears bool `json:"hears"`
+	Voice  bool `json:"voice"`
+	Hears  bool `json:"hears"`
+	Listed bool `json:"listed"` // can be chosen, never recommended
 	// BestFor lists the roles for which this is our suggestion on this machine, UsedFor those it would serve right now.
 	BestFor   []string            `json:"best_for"`
 	UsedFor   []string            `json:"used_for"`
@@ -98,7 +99,7 @@ func (h *Hub) View(ctx context.Context) (View, error) {
 		v := Model{
 			ID: md.ID, Family: md.Family, Name: md.NameVI, Quant: md.Quant, Tier: md.Quality.Tier, Label: lang.T(md.Quality.LabelVI),
 			Size: md.Size(), Starter: md.Starter, Installed: installed, Measured: md.Quality.Gate == "passed", Offered: md.Downloadable(),
-			OwnEngine: md.Engine != "", Voice: md.Memory.Processor && serves(md, llm.Speech), Broken: h.isBroken(md.ID),
+			OwnEngine: md.Engine != "", Voice: md.Memory.Processor && serves(md, llm.Speech), Broken: h.isBroken(md.ID), Listed: md.Status == catalogue.Listed,
 			Roles: []string{}, BestFor: []string{}, UsedFor: []string{}, ChosenFor: []string{},
 			Fit: h.rules.AutoContext(m, figures(*md), fit.Ask{Measured: runs}),
 		}

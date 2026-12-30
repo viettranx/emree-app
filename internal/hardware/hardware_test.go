@@ -6,6 +6,7 @@ import (
 	"errors"
 	"reflect"
 	"runtime"
+	"slices"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -123,6 +124,32 @@ func TestBorrowedMemoryIsNotTheCardsOwn(t *testing.T) {
 	p = WithEngineDevices(p, []EngineDevice{{"Vulkan0", "vulkan", "AMD Radeon(TM) 8060S Graphics", Memory{98123 * mib, 93217 * mib}}})
 	if m, unified := p.ModelMemory(); unified || m.Total != 65360*mib || m.Free != 65360*mib {
 		t.Error(m, unified)
+	}
+}
+
+func TestSharedMemoryOfRTXSpark(t *testing.T) {
+	// Measured on an RTX Spark N1X with 128 GB under Windows. NVIDIA's library tells the 8 GB set aside, Windows and CUDA what a model can have.
+	const mib, name = int64(1) << 20, "NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)"
+	const limit = 109503515852
+	ram := Memory{127166959616, 101 * gib}
+	windows := GPU{ID: "10de-2e13", Vendor: NVIDIA, Name: name, Kind: Unified, Memory: Memory{Total: 8178 * mib}, Limit: limit, Estimated: true}
+	library := GPU{ID: "10de-2e13", Vendor: NVIDIA, Name: name, Kind: Discrete, Memory: Memory{8192 * mib, 7065 * mib}, Driver: "617.67"}
+	for _, gpus := range [][]GPU{{windows, library}, {windows}} { // the library does not load in every process
+		p := Profile{RAM: ram, GPUs: slices.Clone(gpus)}
+		finishGPUs(&p)
+		p = WithOverride(p, Override{})
+		if m, unified := p.ModelMemory(); len(p.GPUs) != 1 || !unified || m != (Memory{limit, 101 * gib}) || p.GPUs[0].Driver != gpus[len(gpus)-1].Driver {
+			t.Errorf("%+v", p)
+		}
+		for _, list := range [][]EngineDevice{
+			{{"CUDA0", "cuda", name, Memory{104430 * mib, 104230 * mib}}, {"Vulkan0", "vulkan", name, Memory{8178 * mib, 8178 * mib}}},
+			{{"Vulkan0", "vulkan", name, Memory{8178 * mib, 8178 * mib}}, {"CUDA0", "cuda", name, Memory{104430 * mib, 104230 * mib}}},
+		} {
+			got := WithEngineDevices(p, list)
+			if m, unified := got.ModelMemory(); !unified || m.Total != 104430*mib || got.GPUs[0].Estimated || got.EngineDevice() != "CUDA0" {
+				t.Errorf("%+v", got)
+			}
+		}
 	}
 }
 

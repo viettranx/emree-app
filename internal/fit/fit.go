@@ -58,7 +58,7 @@ type Room struct{ Total, Free int64 }
 
 // Machine is what the rule needs to know. An unknown bandwidth is zero.
 type Machine struct {
-	// Device is the memory of the graphics card. Unified means a Mac: Device.Total is then the limit the system recommends.
+	// Device is the memory of the graphics card. Unified means that it is part of the RAM, as on a Mac or an NVIDIA RTX Spark: Device.Total is then the limit the system recommends.
 	Device          Room
 	Unified         bool
 	DeviceBandwidth float64 // bytes per second

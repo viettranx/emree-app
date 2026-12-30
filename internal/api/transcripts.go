@@ -70,12 +70,12 @@ func (c *Core) openSpeech(ctx context.Context, l models.Listener) (*speech.Engin
 	if !speech.Installed(c.SpeechEngine) {
 		return nil, llm.ErrNoEngine
 	}
-	self, err := speech.Self()
+	program, err := speech.For(c.SpeechEngine)
 	if err != nil {
 		return nil, err
 	}
 	began := time.Now()
-	e, err := speech.Open(ctx, self, speech.Launch{Library: c.SpeechEngine, Model: l.File, CPU: l.CPU})
+	e, err := speech.Open(ctx, program, speech.Launch{Library: c.SpeechEngine, Model: l.File, CPU: l.CPU})
 	if err != nil {
 		return nil, err
 	}
