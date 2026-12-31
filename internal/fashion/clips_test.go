@@ -12,7 +12,7 @@ import (
 
 func untilClips(t *testing.T, d *Desk, what string, ok func([]Clip) bool) []Clip {
 	t.Helper()
-	for range 500 {
+	for end := time.Now().Add(30 * time.Second); time.Now().Before(end); {
 		all, err := d.Clips(t.Context())
 		must(t, err)
 		if ok(all) {

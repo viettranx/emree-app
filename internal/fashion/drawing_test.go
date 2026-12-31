@@ -22,7 +22,7 @@ import (
 
 func untilDrawn(t *testing.T, d *Desk, kind, what string, ok func([]Drawing) bool) []Drawing {
 	t.Helper()
-	for range 500 {
+	for end := time.Now().Add(30 * time.Second); time.Now().Before(end); {
 		all, err := d.Drawings(t.Context(), kind)
 		must(t, err)
 		if ok(all) {

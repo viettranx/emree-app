@@ -97,7 +97,7 @@ func newDesk(t *testing.T) (*Desk, *painter) {
 
 func until(t *testing.T, d *Desk, what string, ok func([]Look) bool) []Look {
 	t.Helper()
-	for range 500 {
+	for end := time.Now().Add(30 * time.Second); time.Now().Before(end); {
 		all, err := d.Looks(t.Context())
 		if err != nil {
 			t.Fatal(err)
