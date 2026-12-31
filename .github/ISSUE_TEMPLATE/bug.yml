@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you. English and Vietnamese are both fine. **Issues are public**: leave out names, documents and keys. [What to look at first](https://github.com/viettranx/emree-app/blob/main/docs/reporting-problems.md)
+        Thank you. English and Vietnamese are both fine. **Issues are public**: leave out names, documents and keys. [What to look at first](https://github.com/nextlevelbuilder/emree-app/blob/main/docs/reporting-problems.md)
   - type: checkboxes
     attributes:
       label: Before you write

@@ -11,11 +11,11 @@
 | No sound is recognised | Allow the microphone for Emree in the settings of your system |
 | No clips play on Ubuntu | `sudo apt install gstreamer1.0-libav` |
 
-Then check that you have the newest version (Settings > About) and search the [open and closed issues](https://github.com/viettranx/emree-app/issues?q=is%3Aissue).
+Then check that you have the newest version (Settings > About) and search the [open and closed issues](https://github.com/nextlevelbuilder/emree-app/issues?q=is%3Aissue).
 
 ## What to send
 
-Open a [problem report](https://github.com/viettranx/emree-app/issues/new?template=bug.yml). The form asks for:
+Open a [problem report](https://github.com/nextlevelbuilder/emree-app/issues/new?template=bug.yml). The form asks for:
 
 1. **What you did**, step by step, from the start of the app.
 2. **What happened** and what you expected. Copy the message on the screen word for word.

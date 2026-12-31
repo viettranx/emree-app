@@ -1,7 +1,7 @@
 <p align="center"><img src="internal/brand/icon.png" width="96" alt=""></p>
 <h1 align="center">Emree - Local AI</h1>
 <p align="center"><b>Local AI for everyone.</b><br>A free, open source desktop app that runs AI on your own computer: chat, translation, meeting minutes, reports, pictures and ready-made workflows.</p>
-<p align="center"><a href="https://emree.app">Website</a> · <a href="https://github.com/viettranx/emree-app/releases/latest">Download</a> · <a href="docs/building.md">Build it yourself</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+<p align="center"><a href="https://emree.app">Website</a> · <a href="https://github.com/nextlevelbuilder/emree-app/releases/latest">Download</a> · <a href="docs/building.md">Build it yourself</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
 
 ![The start screen of Emree](docs/images/start.webp)
 
@@ -11,10 +11,10 @@ Emree is made for people who want to get office work done with AI and do not wan
 
 | System | Needs | Download |
 |---|---|---|
-| macOS | Apple silicon, macOS 13.3 or later | [DMG](https://github.com/viettranx/emree-app/releases/latest/download/emree-local-ai-mac-arm64.dmg) |
-| Windows | Windows 10 or 11, 64-bit | [Installer](https://github.com/viettranx/emree-app/releases/latest/download/emree-local-ai-windows-x64-setup.exe) |
-| Windows on ARM | NVIDIA RTX Spark, Windows 11 | [Installer](https://github.com/viettranx/emree-app/releases/latest/download/emree-local-ai-windows-arm64-setup.exe) |
-| Ubuntu | 24.04 or later, 64-bit | [DEB](https://github.com/viettranx/emree-app/releases/latest/download/emree-local-ai-ubuntu-amd64.deb) |
+| macOS | Apple silicon, macOS 13.3 or later | [DMG](https://github.com/nextlevelbuilder/emree-app/releases/latest/download/emree-local-ai-mac-arm64.dmg) |
+| Windows | Windows 10 or 11, 64-bit | [Installer](https://github.com/nextlevelbuilder/emree-app/releases/latest/download/emree-local-ai-windows-x64-setup.exe) |
+| Windows on ARM | NVIDIA RTX Spark, Windows 11 | [Installer](https://github.com/nextlevelbuilder/emree-app/releases/latest/download/emree-local-ai-windows-arm64-setup.exe) |
+| Ubuntu | 24.04 or later, 64-bit | [DEB](https://github.com/nextlevelbuilder/emree-app/releases/latest/download/emree-local-ai-ubuntu-amd64.deb) |
 
 Or with one command:
 
@@ -112,7 +112,7 @@ Everything stays on your computer: files, recordings, chats and results. There i
 Emree is written in Go with [Wails](https://wails.io), React and Tailwind. It runs models with [llama.cpp](https://github.com/ggml-org/llama.cpp), [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) and [ComfyUI](https://github.com/comfyanonymous/ComfyUI).
 
 ```sh
-git clone https://github.com/viettranx/emree-app && cd emree-app
+git clone https://github.com/nextlevelbuilder/emree-app && cd emree-app
 scripts/get-engines.sh mac engines
 scripts/build-mac.sh out "$PWD/engines/engine" "$PWD/engines/speech"
 ```

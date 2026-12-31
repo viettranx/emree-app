@@ -4,7 +4,7 @@
 set -eu
 name="Emree - Local AI"
 slug=emree-local-ai
-from=https://github.com/viettranx/emree-app/releases/latest/download
+from=https://github.com/nextlevelbuilder/emree-app/releases/latest/download
 case "${LC_ALL:-${LANG:-}}" in vi*) vi=1 ;; *) vi= ;; esac
 say() { if [ -n "$vi" ]; then echo "$1"; else echo "$2"; fi; }
 stop() { say "$1" "$2" >&2; exit 1; }

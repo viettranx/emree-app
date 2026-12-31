@@ -10,7 +10,7 @@
   # On ARM the package is made for NVIDIA cards (RTX Spark). Other ARM computers run the x64 one.
   $arm = 'ARM64' -in $env:PROCESSOR_ARCHITECTURE, $env:PROCESSOR_ARCHITEW6432
   if ($arm -and (Test-Path "$env:SystemRoot\System32\nvml.dll")) { $file = 'emree-local-ai-windows-arm64-setup.exe' }
-  $from = 'https://github.com/viettranx/emree-app/releases/latest/download'
+  $from = 'https://github.com/nextlevelbuilder/emree-app/releases/latest/download'
   if (-not [Environment]::Is64BitOperatingSystem) { Say 'Emree cần Windows 64-bit.' 'Emree needs 64-bit Windows.'; return }
   $work = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid())
   New-Item -ItemType Directory $work | Out-Null
